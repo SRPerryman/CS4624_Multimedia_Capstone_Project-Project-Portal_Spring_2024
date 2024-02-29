@@ -1,0 +1,2 @@
+//Need a way to differentiate students, client, and admin (our professor)
+//For students, add a away to specify what term they are in (I want to use this for displaying current projects in student view)
