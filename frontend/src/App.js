@@ -1,11 +1,28 @@
-import logo from './logo.svg';
 import './App.css';
-import { useState } from "react";
-
+import { useState, useEffect } from "react";
+import axios from 'axios';
 //https://canvas.vt.edu/courses/185505/pages/s2024-project-update-web-front-end-for-frec-slash-va-dept-of-forestry-inforest-application
 
 function App() {
+  
+  const [collections, setCollections] = useState([]);
+
+  useEffect(() => {
+    // Fetch collections from the server
+    axios.get('http://localhost:3001/collections')
+      .then(response => {
+        setCollections(response.data);
+      })
+      .catch(error => {
+        console.error('Error fetching collections:', error);
+      });
+  }, []);
+  
+  
+  
+  
   return (
+    <div className='App'>
     <form>
       <h2>
         CS 4624 PROJECT PROPOSAL FORM
@@ -93,7 +110,15 @@ function App() {
       
     </form>
 
-    
+    <div className='collectionDisplay'>
+      <h2>Collections</h2>
+      <ul>
+        {collections.map((collection, index) => (
+          <li key={index}>{collection}</li>
+        ))}
+      </ul>
+    </div>
+  </div>
   );
 }
 
