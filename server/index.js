@@ -1,7 +1,7 @@
 const express = require("express");
 const app = express();
 const mongoose = require("mongoose");
-const UserModel = require("./models/Users")
+const bcrypt = require('bcryptjs');
 
 const cors = require('cors');
 app.use(cors());
@@ -42,16 +42,9 @@ app.get("/collections", async (req, res) => {
     }
 });
 
-// Route to get all users
-app.get("/getUsers", (req, res) => {
-    UserModel.find({}).exec()
-        .then(result => {
-            res.json(result);
-        })
-        .catch(err => {
-            res.status(500).json({ error: err.message });
-        });
-});
+const userRouter = require('./routes/User');
+app.use('/api/user', userRouter);
+
 
 app.listen(3001, () => {
     console.log("SERVER IN OPERATION!!");
