@@ -1,0 +1,24 @@
+
+p {
+    text-indent: 2em; /* Adjust the value as needed */
+  }
+
+  .resBox {
+    display: flex;
+    justify-content: space-between;
+  }
+  
+  .resContent {
+    display: flex;
+  }
+  
+  .left {
+    width: 50%;
+  }
+  
+  .right {
+    width: 50%;
+  }
+  
+  
+  

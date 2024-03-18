@@ -42,6 +42,24 @@ app.get("/collections", async (req, res) => {
     }
 });
 
+
+// Route to get data of a specific collection
+app.get("/collectionData/:collectionName", async (req, res) => {
+    try {
+        const collectionName = req.params.collectionName;
+
+        // Access the specified collection directly from MongoDB
+        const collectionData = await db.db.collection(collectionName).find().toArray();
+
+        // Send collection data as JSON response
+        res.json(collectionData);
+    } catch (error) {
+        // Handle errors
+        console.error('Error fetching collection data:', error);
+        res.status(500).json({ error: 'Error fetching collection data' });
+    }
+});
+
 const userRouter = require('./routes/User');
 app.use('/api/user', userRouter);
 
