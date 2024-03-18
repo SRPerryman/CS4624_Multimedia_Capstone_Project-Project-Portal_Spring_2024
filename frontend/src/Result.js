@@ -9,27 +9,30 @@ const Result = ({ collectionsData }) => {
     return `${dateArray[1]}/${dateArray[2]}/${dateArray[0]}`;
   };
 
+  const authors = data && data.Authors ? data.Authors : [];
+  const keywords = data && data.Keywords ? data.Keywords : [];
+
   return (
     <div className='resBox'>
       {data && (
         <div className='resContent'>
           <div className='left'>
             <h3>Authors:</h3>
-            {data.Authors.map((author, index) => (
+            {authors.map((author, index) => (
               <p key={index}>{author}</p>
             ))}
             <h3>Date:</h3>
-            <p>{formatDate(data.Date)}</p>
+            <p>{data.Date ? formatDate(data.Date) : 'N/A'}</p>
             <h3>Keywords:</h3>
-            {data.Keywords.map((keys, index) => (
-              <p key={index}>{keys}</p>
+            {keywords.map((key, index) => (
+              <p key={index}>{key}</p>
             ))}
             <h3>Publisher:</h3>
-            <p>{data.Publisher}</p>
+            <p>{data.Publisher || 'N/A'}</p>
           </div>
           <div className='right'>
             <h3>Abstract:</h3>
-            <p>{data.Abstract}</p>
+            <p>{data.Abstract || 'N/A'}</p>
           </div>
         </div>
       )}

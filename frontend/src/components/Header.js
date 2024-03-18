@@ -21,7 +21,6 @@ const Header = ({ isAuthenticated, handleSignOut, username }) => {
           </>
         ) : (
           <>
-            <button onClick={() => navigateTo('/schedule')} style={{ marginRight: '10px' }}>Schedule</button>
             <button onClick={() => navigateTo('/user')} style={{ marginRight: '10px' }}>{username}</button>
             <button onClick={() => navigate(-1)} style={{ marginRight: '10px' }}>Go Back</button>
             <button onClick={handleSignOut}>Sign Out</button>
