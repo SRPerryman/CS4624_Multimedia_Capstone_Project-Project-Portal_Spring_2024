@@ -81,9 +81,7 @@ function App() {
                   <table className="collectionTable">
                     <thead>
                       <tr>
-                        <th>Project Title</th>
-                        <th>Date</th>
-                        <th>Abstract</th>
+                        <th>Previous Projects</th>
                       </tr>
                     </thead>
                     <tbody>
@@ -92,8 +90,6 @@ function App() {
                           <td>
                             <Link to="/result" onClick={() => fetchCollectionData(collection)}>{collection}</Link> {/* Use Link to navigate */}
                           </td>
-                          <td>{collection.Date}</td>
-                          <td>{collection.Abstract}</td>
                         </tr>
                       ))}
                     </tbody>
