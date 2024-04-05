@@ -1,5 +1,6 @@
+import React from 'react';
 import './App.css';
-import { useState, useEffect } from "react";
+import { useState, useEffect } from 'react';
 import { Routes, Route, Link } from 'react-router-dom';
 import axios from 'axios';
 import Header from './components/Header';
@@ -8,7 +9,7 @@ import SignIn from './components/Login';
 import SignUp from './components/SignUp';
 import Result from './Result'; // Import the Result component
 
-function App() {
+function Home() {
   const [collections, setCollections] = useState([]);
   const [collectionsData, setCollectionsData] = useState([]);
   const [isAuthenticated, setIsAuthenticated] = useState(false);
@@ -29,7 +30,6 @@ function App() {
     axios.get(`http://localhost:3001/collectionData/${collectionName}`)
       .then(response => {
         setCollectionsData(response.data);
-        console.log(response.data);
       })
       .catch(error => {
         console.error('Error fetching collection data:', error);
@@ -59,51 +59,52 @@ function App() {
   };
 
   return (
-    
-      <div>
-        <Header isAuthenticated={isAuthenticated} username={username} />
-          <Routes>
-            <Route path="/" element={
-              <div className='App'>
-                <div className='collectionDisplay'>
-                  <div className='banner'>
-                  </div>
-                  <table className="collectionTable">
-                    <thead>
-                      <tr>
-                        <th>Previous Projects</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {collections.map((collection, index) => (
-                        <tr key={index}>
-                          <td>
-                            <Link to="/result" onClick={() => fetchCollectionData(collection)}>{collection}</Link> {/* Use Link to navigate */}
-                          </td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                </div>
-                <div className="filterButtonContainer">
-                  <div className="filterDropdown">
-                    <button className="filterButton">Filter Collections</button>
-                    <div className="dropdownContent">
-                      <p onClick={sortAToZ}>Sort A-Z</p>
-                      <p onClick={sortZToA}>Sort Z-A</p>
-                      <p onClick={clearSort}>Clear Sort</p>
-                    </div>
-                  </div>
+    <div>
+      <Header isAuthenticated={isAuthenticated} username={username} />
+      <Routes>
+        <Route path="/" element={
+          <div className='App'>
+            <div className='collectionDisplay'>
+              <div className='banner'></div>
+              <table className="collectionTable">
+                <thead>
+                  <tr>
+                    <th>Previous Projects</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {collections.map((collection, index) => (
+                    <tr key={index}>
+                      <td>
+                        {/* Adjust the link to navigate to the correct URL */}
+                        <Link to={`/home/result/${collection}`} onClick={() => fetchCollectionData(collection)}>
+                          {collection}
+                        </Link>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+            <div className="filterButtonContainer">
+              <div className="filterDropdown">
+                <button className="filterButton">Filter Collections</button>
+                <div className="dropdownContent">
+                  <p onClick={sortAToZ}>Sort A-Z</p>
+                  <p onClick={sortZToA}>Sort Z-A</p>
+                  <p onClick={clearSort}>Clear Sort</p>
                 </div>
               </div>
-            } />
-            <Route path="/result" element={<Result collectionsData={collectionsData} />} /> {/* Pass collectionsData as a prop to Result component */}
-            <Route path="/signin" element={<SignIn setIsAuthenticated={setIsAuthenticated} setUser={setUser} />} />
-            <Route path="/signup" element={<SignUp />} />
-          </Routes>
-        <Footer />
-      </div>
+            </div>
+          </div>
+        } />
+        <Route path="/home/result/:collectionName" element={<Result collectionsData={collectionsData} />} />
+        <Route path="/signin" element={<SignIn setIsAuthenticated={setIsAuthenticated} setUser={setUser} />} />
+        <Route path="/signup" element={<SignUp />} />
+      </Routes>
+      <Footer />
+    </div>
   );
 }
 
-export default App;
+export default Home;

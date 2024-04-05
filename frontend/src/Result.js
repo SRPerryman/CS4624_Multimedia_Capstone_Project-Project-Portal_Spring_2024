@@ -2,19 +2,20 @@ import React from 'react';
 import './Result.css';
 
 const Result = ({ collectionsData }) => {
-  const data = collectionsData && collectionsData[0];
+  const collections = collectionsData && collectionsData[0];
+  //const projects = projectData;
 
   // Function to format the date as "month / day / year"
   const formatDate = (dateArray) => {
     return `${dateArray[1]}/${dateArray[2]}/${dateArray[0]}`;
   };
 
-  const authors = data && data.Authors ? data.Authors : [];
-  const keywords = data && data.Keywords ? data.Keywords : [];
+  const authors = collections && collections.Authors ? collections.Authors : [];
+  const keywords = collections && collections.Keywords ? collections.Keywords : [];
 
   return (
     <div className='resBox'>
-      {data && (
+      {collections && (
         <div className='resContent'>
           <div className='left'>
             <h3>Authors:</h3>
@@ -22,20 +23,32 @@ const Result = ({ collectionsData }) => {
               <p key={index}>{author}</p>
             ))}
             <h3>Date:</h3>
-            <p>{data.Date ? formatDate(data.Date) : 'N/A'}</p>
+            <p>{collections.Date ? formatDate(collections.Date) : 'N/A'}</p>
             <h3>Keywords:</h3>
             {keywords.map((key, index) => (
               <p key={index}>{key}</p>
             ))}
             <h3>Publisher:</h3>
-            <p>{data.Publisher || 'N/A'}</p>
+            <p>{collections.Publisher || 'N/A'}</p>
           </div>
           <div className='right'>
             <h3>Abstract:</h3>
-            <p>{data.Abstract || 'N/A'}</p>
+            <p>{collections.Abstract || 'N/A'}</p>
           </div>
         </div>
       )}
+      {/* {projects && projects.length > 0 && (
+        <div className='resContent'>
+          <div className='left'>
+            <h3>Project Files:</h3>
+            <ul>
+              {projects.map((project, index) => (
+                <li key={index}>{project}</li>
+              ))}
+            </ul>
+          </div>
+        </div>
+      )} */}
     </div>
   );
 };
