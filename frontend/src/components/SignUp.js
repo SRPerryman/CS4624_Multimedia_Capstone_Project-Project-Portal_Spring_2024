@@ -6,11 +6,11 @@ import { ToastContainer, toast } from "react-toastify";
 const Signup = () => {
   const navigate = useNavigate();
   const [inputValue, setInputValue] = useState({
-    email: "",
     password: "",
     username: "",
+    role: "student",
   });
-  const { email, password, username } = inputValue;
+  const { firstName, lastName, password, username, role } = inputValue;
   const handleOnChange = (e) => {
     const { name, value } = e.target;
     setInputValue({
@@ -52,7 +52,6 @@ const Signup = () => {
     }
     setInputValue({
       ...inputValue,
-      email: "",
       password: "",
       username: "",
     });
@@ -62,18 +61,28 @@ const Signup = () => {
     <div className="form_container">
       <h2>Signup Account</h2>
       <form onSubmit={handleSubmit}>
-        <div>
-          <label htmlFor="email">Email</label>
+      <div>
+          <label htmlFor="firstName">First Name</label>
           <input
-            type="email"
-            name="email"
-            value={email}
-            placeholder="Enter your email"
+            type="firstName"
+            name="firstName"
+            value={firstName}
+            placeholder="Enter your first name"
             onChange={handleOnChange}
           />
         </div>
         <div>
-          <label htmlFor="email">Username</label>
+          <label htmlFor="lastName">Last Name</label>
+          <input
+            type="lastName"
+            name="lastName"
+            value={lastName}
+            placeholder="Enter your last name"
+            onChange={handleOnChange}
+          />
+        </div>
+        <div>
+          <label htmlFor="username">Username</label>
           <input
             type="text"
             name="username"
@@ -91,6 +100,17 @@ const Signup = () => {
             placeholder="Enter your password"
             onChange={handleOnChange}
           />
+        </div>
+        <div>
+          <label htmlFor="role">Role</label>
+          <select
+            name="role"
+            value={role}
+            onChange={handleOnChange}
+          >
+            <option value="client">Client</option>
+            <option value="student">Student</option>
+          </select>
         </div>
         <button type="submit">Submit</button>
         <span>

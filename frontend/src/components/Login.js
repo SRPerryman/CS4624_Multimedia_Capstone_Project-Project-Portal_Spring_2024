@@ -6,10 +6,10 @@ import { ToastContainer, toast } from "react-toastify";
 const Login = () => {
   const navigate = useNavigate();
   const [inputValue, setInputValue] = useState({
-    email: "",
+    username: "",
     password: "",
   });
-  const { email, password } = inputValue;
+  const { username, password } = inputValue;
   const handleOnChange = (e) => {
     const { name, value } = e.target;
     setInputValue({
@@ -38,11 +38,16 @@ const Login = () => {
         { withCredentials: true }
       );
       console.log(data);
-      const { success, message } = data;
+      const { success, message, user } = data;
       if (success) {
         handleSuccess(message);
+        localStorage.setItem('userRole', user.role);
         setTimeout(() => {
-          navigate("/home");
+          if (user.role === 'admin') {
+            navigate("/adminhome");
+          } else {
+            navigate("/home");
+          }
         }, 1000);
       } else {
         handleError(message);
@@ -52,7 +57,7 @@ const Login = () => {
     }
     setInputValue({
       ...inputValue,
-      email: "",
+      username: "",
       password: "",
     });
   };
@@ -62,12 +67,12 @@ const Login = () => {
       <h2>Login Account</h2>
       <form onSubmit={handleSubmit}>
         <div>
-          <label htmlFor="email">Email</label>
+          <label htmlFor="username">Username</label>
           <input
-            type="email"
-            name="email"
-            value={email}
-            placeholder="Enter your email"
+            type="username"
+            name="username"
+            value={username}
+            placeholder="Enter your username"
             onChange={handleOnChange}
           />
         </div>
