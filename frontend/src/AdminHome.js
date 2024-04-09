@@ -91,6 +91,9 @@ function AdminHome() {
                   <Link to="/create-project">
                     <button type="button">Create Project</button>
                   </Link>
+                  <Link to="/collections">
+                    <button type="button">Look at projects</button>
+                  </Link>
                 </div>
                 <div className="filterButtonContainer">
                   <div className="filterDropdown">

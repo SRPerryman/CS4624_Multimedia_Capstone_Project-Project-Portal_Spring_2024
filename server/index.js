@@ -62,7 +62,7 @@ app.get("/collections", async (req, res) => {
   }
 });
 
-app.get("/collectionData/:collectionName", async (req, res) => {
+app.get("/collections/:collectionName", async (req, res) => {
   try {
     const collectionName = req.params.collectionName;
     const collectionData = await vtechworksConnection.db.collection(collectionName).find().toArray();
