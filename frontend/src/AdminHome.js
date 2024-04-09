@@ -4,7 +4,6 @@ import { Routes, Route, Link } from 'react-router-dom';
 import axios from 'axios';
 import Header from './components/Header';
 import SignUp from './components/SignUp';
-import CreateUser from './components/CreateUser';
 import Result from './Result'; // Import the Result component
 
 function AdminHome() {
@@ -74,10 +73,13 @@ function AdminHome() {
                     <tbody>
                       {collections.map((collection, index) => (
                         <tr key={index}>
-                          <td>
-                            <Link to="/result" onClick={() => fetchCollectionData(collection)}>{collection}</Link> {/* Use Link to navigate */}
-                          </td>
-                        </tr>
+                        <td>
+                          {/* Adjust the link to navigate to the correct URL */}
+                          <Link to={`/home/result/${collection}`} onClick={() => fetchCollectionData(collection)}>
+                            {collection}
+                          </Link>
+                        </td>
+                      </tr>
                       ))}
                     </tbody>
                   </table>
@@ -85,6 +87,9 @@ function AdminHome() {
                 <div className="adminControls">
                   <Link to="/create-user">
                     <button type="button">Create New User</button>
+                  </Link>
+                  <Link to="/create-project">
+                    <button type="button">Create Project</button>
                   </Link>
                 </div>
                 <div className="filterButtonContainer">
@@ -99,8 +104,8 @@ function AdminHome() {
                 </div>
               </div>
             } />
-            <Route path="/result" element={<Result collectionsData={collectionsData} />} /> {/* Pass collectionsData as a prop to Result component */}
-            <Route path="/create-user" element={<CreateUser />} />
+            <Route path="/home/result/:collectionName" element={<Result collectionsData={collectionsData} />} /> {/* Pass collectionsData as a prop to Result component */}
+
             <Route path="/signup" element={<SignUp />} />
           </Routes>
       </div>

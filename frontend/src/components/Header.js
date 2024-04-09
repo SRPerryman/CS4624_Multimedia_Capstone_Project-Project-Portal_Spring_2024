@@ -13,7 +13,6 @@ const Header = () => {
       <h1>CS 4624 Discovery Portal</h1>
       <div>
         <button onClick={() => navigateTo('/home')} style={{ marginRight: '10px' }}>Home</button>
-        <button onClick={() => navigateTo('/clientview')} style={{ marginRight: '10px' }}>Create</button>
         <button onClick={() => navigate(-1)} style={{ marginRight: '10px' }}>Go Back</button>
       </div>
     </header>

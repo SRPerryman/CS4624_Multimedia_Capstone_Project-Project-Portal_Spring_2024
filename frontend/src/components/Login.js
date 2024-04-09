@@ -43,7 +43,7 @@ const Login = () => {
         handleSuccess(message);
         localStorage.setItem('userRole', user.role);
         setTimeout(() => {
-          if (user.role === 'admin') {
+          if (user.role === 'admin' || user.role === 'client') {
             navigate("/adminhome");
           } else {
             navigate("/home");

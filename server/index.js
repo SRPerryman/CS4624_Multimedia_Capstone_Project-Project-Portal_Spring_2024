@@ -48,6 +48,9 @@ usersConnection.once('open', () => {
 const authRouteWithUsersDb = require("./Routes/AuthRoute")(usersConnection);
 app.use("/", authRouteWithUsersDb);
 
+const addProjects = require("./Routes/ProjectRoute")(vtechworksConnection);
+app.use("/", addProjects);
+
 app.get("/collections", async (req, res) => {
   try {
     const collections = await vtechworksConnection.db.listCollections().toArray();

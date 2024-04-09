@@ -4,16 +4,12 @@ import { useState, useEffect } from 'react';
 import { Routes, Route, Link } from 'react-router-dom';
 import axios from 'axios';
 import Header from './components/Header';
-import Footer from './components/Footer';
-import SignIn from './components/Login';
 import SignUp from './components/SignUp';
 import Result from './Result'; // Import the Result component
 
 function Home() {
   const [collections, setCollections] = useState([]);
   const [collectionsData, setCollectionsData] = useState([]);
-  const [isAuthenticated, setIsAuthenticated] = useState(false);
-  const [username, setUser] = useState('');
 
   useEffect(() => {
     // Fetch collections from the server
@@ -60,7 +56,7 @@ function Home() {
 
   return (
     <div>
-      <Header isAuthenticated={isAuthenticated} username={username} />
+      <Header />
       <Routes>
         <Route path="/" element={
           <div className='App'>
@@ -99,10 +95,9 @@ function Home() {
           </div>
         } />
         <Route path="/home/result/:collectionName" element={<Result collectionsData={collectionsData} />} />
-        <Route path="/signin" element={<SignIn setIsAuthenticated={setIsAuthenticated} setUser={setUser} />} />
+        
         <Route path="/signup" element={<SignUp />} />
       </Routes>
-      <Footer />
     </div>
   );
 }
