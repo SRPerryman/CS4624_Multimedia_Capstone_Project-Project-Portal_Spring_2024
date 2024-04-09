@@ -5,14 +5,15 @@ import { Routes, Route, Link } from 'react-router-dom';
 import axios from 'axios';
 import Header from './components/Header';
 import SignUp from './components/SignUp';
-import Result from './Result'; // Import the Result component
+import Result from './Result'; 
 
 function Home() {
   const [collections, setCollections] = useState([]);
   const [collectionsData, setCollectionsData] = useState([]);
+  const [currentPage, setCurrentPage] = useState(0);
+  const itemsPerPage = 17; 
 
   useEffect(() => {
-    // Fetch collections from the server
     axios.get('http://localhost:3001/collections')
       .then(response => {
         setCollections(response.data);
@@ -33,9 +34,7 @@ function Home() {
   };
 
   const sortAToZ = () => {
-    const sortedCollections = [...collections].sort((a, b) => {
-      return a.localeCompare(b);
-    });
+    const sortedCollections = [...collections].sort((a, b) => a.localeCompare(b));
     setCollections(sortedCollections);
   };
 
@@ -54,6 +53,19 @@ function Home() {
       });
   };
 
+  const displayedCollections = collections.slice(
+    currentPage * itemsPerPage,
+    (currentPage + 1) * itemsPerPage
+  );
+
+  const handlePreviousClick = () => {
+    setCurrentPage(currentPage - 1);
+  };
+
+  const handleNextClick = () => {
+    setCurrentPage(currentPage + 1);
+  };
+
   return (
     <div>
       <Header />
@@ -69,10 +81,9 @@ function Home() {
                   </tr>
                 </thead>
                 <tbody>
-                  {collections.map((collection, index) => (
+                  {displayedCollections.map((collection, index) => (
                     <tr key={index}>
                       <td>
-                        {/* Adjust the link to navigate to the correct URL */}
                         <Link to={`/home/result/${collection}`} onClick={() => fetchCollectionData(collection)}>
                           {collection}
                         </Link>
@@ -81,6 +92,10 @@ function Home() {
                   ))}
                 </tbody>
               </table>
+              <div className="pagination">
+                <button onClick={handlePreviousClick} disabled={currentPage <= 0}>Previous</button>
+                <button onClick={handleNextClick} disabled={(currentPage + 1) * itemsPerPage >= collections.length}>Next</button>
+              </div>
             </div>
             <div className="filterButtonContainer">
               <div className="filterDropdown">

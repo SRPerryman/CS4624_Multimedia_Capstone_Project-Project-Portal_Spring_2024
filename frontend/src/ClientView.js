@@ -4,25 +4,15 @@ import Header from './components/Header';
 import Footer from './components/Footer';
 
 function ClientView() {
-    //After logged in, client will have three options: Create Project, View Past Completed Projects, and View Current Projects
-        //Create Projects
-            //Click on button that opens up fillable form (Faizan created)
-            //This should be stored in a "Project IDeas" Collection in mongodb to be displayed to students to sign up
-    
-        //View current projects
-            //View student sign up status of recently created projects
-    
-        //View Past Completed Projects
-            //View all completed projects uploaded to VTechworks and website that have final deliverables uploaded
-
-        // Client proposal form
         return (
           <>
             <Header />
               <form>
-              <h2>
+
+              <h1>
                 CS 4624 PROJECT PROPOSAL FORM
-              </h2>
+              </h1>
+
               <div>
                 <label htmlFor="name">Name:</label>
               </div>
@@ -58,20 +48,23 @@ function ClientView() {
               <div>
                 <label htmlFor="impact">Project Impact:</label>
               </div>
+
               <div>
                 <textarea id="impact" name="impact"/>
               </div>
-          
-        
+
               <div>
                 <label htmlFor="skills">Required Skills:</label>
               </div>
+
               <div>
                 <textarea id="skills" name="skills"/>
               </div>
+
               <div>
                 <label htmlFor="type">Type of Project:</label>
               </div>
+
               <div>
               <select>
                   <option value = "app">Spring</option>
