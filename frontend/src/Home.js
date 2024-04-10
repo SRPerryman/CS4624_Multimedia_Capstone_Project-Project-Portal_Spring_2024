@@ -15,7 +15,7 @@ function AdminHome() {
     const fetchCollections = async () => {
       setLoading(true);
       try {
-        const response = await fetch('http://localhost:3001/collections');
+        const response = await fetch('http://localhost:3001/search?year=2023');
         const data = await response.json();
         setCollections(data);
       } catch (error) {
@@ -28,7 +28,7 @@ function AdminHome() {
     fetchCollections();
   }, []);
 
-  if (loading) return <div>Loading collections...</div>;
+  if (loading) return <div>Loading projects...</div>;
 
   const sortAToZ = () => {
     const sortedCollections = [...collections].sort((a, b) => a.localeCompare(b));

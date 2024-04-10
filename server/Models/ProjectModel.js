@@ -1,22 +1,22 @@
 const mongoose = require('mongoose');
 
 const projectSchema = new mongoose.Schema({
-  abstract: {
+  Abstract: {
     type: String,
     required: true
   },
-  authors: [{
+  Authors: [{
     type: String,
     required: true
   }],
-  date: [{
+  Date: [{
     type: String,
     required: true
   }],
-  keywords: [{
+  Keywords: [{
     type: String
   }],
-  publisher: {
+  Publisher: {
     type: String
   }
 });

@@ -25,7 +25,6 @@ const CollectionDetails = () => {
                 
             } catch (error) {
                 console.error("Error fetching collection details:", error);
-                setAbstract('Failed to fetch abstract');
             } finally {
                 setLoading(false);
             }

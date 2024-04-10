@@ -3,6 +3,8 @@ const mongoose = require("mongoose");
 const cors = require("cors");
 const cookieParser = require("cookie-parser");
 const app = express();
+const axios = require('axios'); 
+const projectModel = require('./Models/ProjectModel');
 require("dotenv").config();
 
 // Set up CORS middleware
@@ -72,6 +74,49 @@ app.get("/collections/:collectionName", async (req, res) => {
     res.status(500).json({ error: 'Error fetching collection data' });
   }
 });
+
+async function getCollectionNames() {
+  try {
+    const response = await axios.get('http://localhost:3001/collections');
+    return response.data;
+  } catch (error) {
+    console.error('Error fetching collection names:', error);
+    throw error;
+  }
+}
+
+app.get('/search', async (req, res) => {
+  const { author, year } = req.query;
+  let matchingCollectionNames = [];
+
+  try {
+    const collectionNames = await getCollectionNames();
+
+    for (let name of collectionNames) {
+      const Project = projectModel(vtechworksConnection, name);
+      let query = {};
+
+      if (author) {
+        query.Authors = author;
+      }
+      if (year) {
+        query['Date.0'] = year;
+      }
+
+      const document = await Project.findOne(query);
+
+      if (document) {
+        matchingCollectionNames.push(name);
+      }
+    }
+
+    res.json(matchingCollectionNames);
+  } catch (error) {
+    console.error("Error fetching projects:", error);
+    res.status(500).send('Internal Server Error');
+  }
+});
+
 
 app.listen(3001, () => {
   console.log("SERVER IN OPERATION!!");

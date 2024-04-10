@@ -7,6 +7,9 @@ import Footer from './components/Footer';
 
 function AdminHome() {
   const [collections, setCollections] = useState([]);
+  const [searchTerm, setSearchTerm] = useState('');
+  const [searchYear, setSearchYear] = useState('');
+  const [filteredCollections, setFilteredCollections] = useState([]);
   const [loading, setLoading] = useState(false);
   const [currentPage, setCurrentPage] = useState(0);
   const itemsPerPage = 17; 
@@ -15,9 +18,14 @@ function AdminHome() {
     const fetchCollections = async () => {
       setLoading(true);
       try {
-        const response = await fetch('http://localhost:3001/collections');
+        let url = 'http://localhost:3001/collections';
+        if (searchYear) {
+          url = `http://localhost:3001/search?year=${searchYear}`;
+        }
+        const response = await fetch(url);
         const data = await response.json();
         setCollections(data);
+        setFilteredCollections(data);
       } catch (error) {
         console.error("Error fetching collections:", error);
       } finally {
@@ -26,9 +34,16 @@ function AdminHome() {
     };
 
     fetchCollections();
-  }, []);
+  }, [searchYear]);
 
-  if (loading) return <div>Loading collections...</div>;
+  useEffect(() => {
+    const filtered = collections.filter((collectionName) =>
+      collectionName.toLowerCase().includes(searchTerm.toLowerCase())
+    );
+    setFilteredCollections(filtered);
+  }, [searchTerm, collections]);
+
+  if (loading) return <div>Loading projects...</div>;
 
   const sortAToZ = () => {
     const sortedCollections = [...collections].sort((a, b) => a.localeCompare(b));
@@ -50,7 +65,17 @@ function AdminHome() {
       });
   };
 
-  const displayedCollections = collections.slice(
+  const handleSearchChange = (event) => {
+    setSearchTerm(event.target.value);
+    setCurrentPage(0);
+  };
+
+  const handleYearChange = (event) => {
+    setSearchYear(event.target.value);
+    setCurrentPage(0);
+  };
+
+  const displayedCollections = filteredCollections.slice(
     currentPage * itemsPerPage,
     (currentPage + 1) * itemsPerPage
   );
@@ -66,6 +91,24 @@ function AdminHome() {
   return (
     <div>
       <Header />
+      <div className="searchContainer">
+        <input
+          type="text"
+          placeholder="Search Collections..."
+          value={searchTerm}
+          onChange={handleSearchChange}
+        />
+        <select
+          value={searchYear}
+          onChange={handleYearChange}
+        >
+          <option value="">Select Year</option>
+          {[...Array(15)].map((_, i) => {
+            const year = 2012 + i;
+            return <option key={year} value={String(year)}>{year}</option>;
+          })}
+        </select>
+      </div>
       <Routes>
         <Route path="/" element={
           <div className='App'>
