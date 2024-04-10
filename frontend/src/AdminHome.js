@@ -12,7 +12,8 @@ function AdminHome() {
   const [filteredCollections, setFilteredCollections] = useState([]);
   const [loading, setLoading] = useState(false);
   const [currentPage, setCurrentPage] = useState(0);
-  const itemsPerPage = 17; 
+  const itemsPerPage = 17;
+  const [showYearDropdown, setShowYearDropdown] = useState(false);
 
   useEffect(() => {
     const fetchCollections = async () => {
@@ -45,6 +46,29 @@ function AdminHome() {
 
   if (loading) return <div>Loading projects...</div>;
 
+  const totalPages = Math.ceil(filteredCollections.length / itemsPerPage);
+
+  const handlePageClick = (page) => {
+    setCurrentPage(page);
+  };
+
+  const fetchCollections = async (year) => {
+    setLoading(true);
+    try {
+      let url = 'http://localhost:3001/collections';
+      if (year) {
+        url = `http://localhost:3001/search?year=${year}`;
+      }
+      const response = await fetch(url);
+      const data = await response.json();
+      setCollections(data);
+      setFilteredCollections(data);
+    } catch (error) {
+      console.error("Error fetching collections:", error);
+    } finally {
+      setLoading(false);
+    }
+  };
   const sortAToZ = () => {
     const sortedCollections = [...collections].sort((a, b) => a.localeCompare(b));
     setCollections(sortedCollections);
@@ -71,7 +95,12 @@ function AdminHome() {
   };
 
   const handleYearChange = (event) => {
-    setSearchYear(event.target.value);
+    const selectedYear = event.target.value;
+    setSearchYear(selectedYear);
+    if (selectedYear !== "") {
+      setShowYearDropdown(false);
+      fetchCollections(selectedYear);
+    }
     setCurrentPage(0);
   };
 
@@ -88,26 +117,62 @@ function AdminHome() {
     setCurrentPage(currentPage + 1);
   };
 
+  const handleFilterChange = (value) => {
+    if (value === "selectYear") {
+      setShowYearDropdown(true); // Show year dropdown when "Select Year" is chosen
+    } else {
+      // Handle other filter options
+      switch (value) {
+        case 'sortAToZ':
+          sortAToZ();
+          break;
+        case 'sortZToA':
+          sortZToA();
+          break;
+        case 'clearSort':
+          clearSort();
+          break;
+        default:
+          // Handle default case
+          break;
+      }
+    }
+  };
+
   return (
     <div>
       <Header />
-      <div className="searchContainer">
-        <input
-          type="text"
-          placeholder="Search Collections..."
-          value={searchTerm}
-          onChange={handleSearchChange}
-        />
-        <select
-          value={searchYear}
-          onChange={handleYearChange}
-        >
-          <option value="">Select Year</option>
-          {[...Array(15)].map((_, i) => {
-            const year = 2012 + i;
-            return <option key={year} value={String(year)}>{year}</option>;
-          })}
-        </select>
+      <div className="topContainer">
+        <div className="searchContainer">
+          <input
+            type="text"
+            placeholder="Search Collections..."
+            value={searchTerm}
+            onChange={handleSearchChange}
+          />
+
+        </div>
+        <div className="filterContainer">
+          {/* First dropdown for filter options */}
+          <select className="filterButton" onChange={(e) => handleFilterChange(e.target.value)}>
+            <option value="">Filter Collections</option>
+            <option value="sortAToZ">Sort A-Z</option>
+            <option value="sortZToA">Sort Z-A</option>
+            <option value="selectYear">Sort By Year</option>
+            <option value="clearSort">Clear Sort</option>
+          </select>
+
+          {/* Second dropdown for selecting year */}
+          {showYearDropdown && (
+            <select className="yearDropdown" value={searchYear} onChange={handleYearChange}>
+              <option value="">Select Year</option>
+              {[...Array(15)].map((_, i) => {
+                const year = 2012 + i;
+                return <option key={year} value={String(year)}>{year}</option>;
+              })}
+            </select>
+          )}
+        </div>
       </div>
       <Routes>
         <Route path="/" element={
@@ -117,7 +182,7 @@ function AdminHome() {
               <table className="collectionTable">
                 <thead>
                   <tr>
-                    <th>Previous Projects</th>
+                  <th className="tableHeader">Previous Projects</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -132,11 +197,33 @@ function AdminHome() {
                   ))}
                 </tbody>
               </table>
-              <div>
-                <button onClick={handlePreviousClick} disabled={currentPage <= 0}>Previous</button>
-                <button onClick={handleNextClick} disabled={(currentPage + 1) * itemsPerPage >= collections.length}>Next</button>
-              </div>
             </div>
+            <div className="paginationContainer">
+              {/* Backward arrow */}
+              <button onClick={() => handlePageClick(currentPage - 1)} disabled={currentPage <= 0}>
+                &lt;
+              </button>
+
+              {/* Page links */}
+              <div className="pageLinks">
+                {Array.from({ length: totalPages }, (_, index) => (
+                  <Link
+                    key={index}
+                    to={`/?page=${index + 1}`}
+                    className={currentPage === index ? "active" : ""}
+                    onClick={() => handlePageClick(index)}
+                  >
+                    {index + 1}
+                  </Link>
+                ))}
+              </div>
+
+              {/* Forward arrow */}
+              <button onClick={() => handlePageClick(currentPage + 1)} disabled={currentPage >= totalPages - 1}>
+                &gt;
+              </button>
+            </div>
+            <Footer />
             <div className="adminControls">
               <Link to="/create-user">
                 <button type="button">Create New User</button>
@@ -144,16 +231,6 @@ function AdminHome() {
               <Link to="/create-project">
                 <button type="button">Create Project</button>
               </Link>
-            </div>
-            <div className="filterButtonContainer">
-              <div className="filterDropdown">
-                <button className="filterButton">Filter Collections</button>
-                <div className="dropdownContent">
-                  <p onClick={sortAToZ}>Sort A-Z</p>
-                  <p onClick={sortZToA}>Sort Z-A</p>
-                  <p onClick={clearSort}>Clear Sort</p>
-                </div>
-              </div>
             </div>
           </div>
         } />
