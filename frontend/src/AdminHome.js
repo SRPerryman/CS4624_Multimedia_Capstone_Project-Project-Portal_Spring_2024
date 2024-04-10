@@ -3,34 +3,32 @@ import { useState, useEffect } from "react";
 import { Routes, Route, Link } from 'react-router-dom';
 import axios from 'axios';
 import Header from './components/Header';
-import SignUp from './components/SignUp';
-import Result from './Result'; // Import the Result component
+import Footer from './components/Footer';
 
 function AdminHome() {
   const [collections, setCollections] = useState([]);
-  const [collectionsData, setCollectionsData] = useState([]);
+  const [loading, setLoading] = useState(false);
   const [currentPage, setCurrentPage] = useState(0);
   const itemsPerPage = 17; 
 
   useEffect(() => {
-    axios.get('http://localhost:3001/collections')
-      .then(response => {
-        setCollections(response.data);
-      })
-      .catch(error => {
-        console.error('Error fetching collections:', error);
-      });
+    const fetchCollections = async () => {
+      setLoading(true);
+      try {
+        const response = await fetch('http://localhost:3001/collections');
+        const data = await response.json();
+        setCollections(data);
+      } catch (error) {
+        console.error("Error fetching collections:", error);
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchCollections();
   }, []);
 
-  const fetchCollectionData = (collectionName) => {
-    axios.get(`http://localhost:3001/collectionData/${collectionName}`)
-      .then(response => {
-        setCollectionsData(response.data);
-      })
-      .catch(error => {
-        console.error('Error fetching collection data:', error);
-      });
-  };
+  if (loading) return <div>Loading collections...</div>;
 
   const sortAToZ = () => {
     const sortedCollections = [...collections].sort((a, b) => a.localeCompare(b));
@@ -80,11 +78,11 @@ function AdminHome() {
                   </tr>
                 </thead>
                 <tbody>
-                  {displayedCollections.map((collection, index) => (
+                  {displayedCollections.map((collectionName, index) => (
                     <tr key={index}>
                       <td>
-                        <Link to={`/home/result/${collection}`} onClick={() => fetchCollectionData(collection)}>
-                          {collection}
+                        <Link to={`/collections/${encodeURIComponent(collectionName)}`}>
+                          {collectionName}
                         </Link>
                       </td>
                     </tr>
@@ -103,9 +101,6 @@ function AdminHome() {
               <Link to="/create-project">
                 <button type="button">Create Project</button>
               </Link>
-              <Link to="/collections">
-                <button type="button">Look at projects</button>
-              </Link>
             </div>
             <div className="filterButtonContainer">
               <div className="filterDropdown">
@@ -119,9 +114,8 @@ function AdminHome() {
             </div>
           </div>
         } />
-        <Route path="/home/result/:collectionName" element={<Result collectionsData={collectionsData} />} />
-        <Route path="/signup" element={<SignUp />} />
       </Routes>
+      <Footer />
     </div>
   );
 }

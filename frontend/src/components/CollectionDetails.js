@@ -4,37 +4,52 @@ import Header from './Header';
 import Footer from './Footer';
 
 const CollectionDetails = () => {
-    const [details, setDetails] = useState(null);
-    const [loading, setLoading] = useState(false);
+    const [abstract, setAbstract] = useState('');
+    const [authors, setAuthors] = useState([]);
+    const [date, setDate] = useState('');
+    const [publisher, setPublisher] = useState('');
+    const [keywords, setKeywords] = useState([]);
+    const [loading, setLoading] = useState(true);
     const { collectionName } = useParams();
-  
+
     useEffect(() => {
-      const fetchCollectionDetails = async () => {
-        setLoading(true);
-        try {
-          const response = await fetch(`http://localhost:3001/collections/${collectionName}/`);
-          const data = await response.json();
-          setDetails(data);
-        } catch (error) {
-          console.error("Error fetching collection details:", error);
-        } finally {
-          setLoading(false);
-        }
-      };
-  
-      fetchCollectionDetails();
+        const fetchCollectionDetails = async () => {
+            try {
+                const response = await fetch(`http://localhost:3001/collections/${collectionName}/`);
+                const data = await response.json();
+                    setAbstract(data[0].Abstract);
+                    setAuthors(data[0].Authors || []);
+                    setDate(data[0].Date.join('-'));
+                    setPublisher(data[0].Publisher || 'Not specified');
+                    setKeywords(data[0].Keywords || []);
+                
+            } catch (error) {
+                console.error("Error fetching collection details:", error);
+                setAbstract('Failed to fetch abstract');
+            } finally {
+                setLoading(false);
+            }
+        };
+
+        fetchCollectionDetails();
     }, [collectionName]);
-  
-    if (loading) return <div>Loading details...</div>;
-  
+
+    if (loading) {
+        return <div>Loading details...</div>;
+    }
+
     return (
-      <div>
-        <Header />
-        <h2>Details for {collectionName}</h2>
-        <pre>{JSON.stringify(details, null, 2)}</pre>
-        <Footer />
-      </div>
+        <div>
+            <Header />
+            <h2>Details for {collectionName}</h2>
+            <p><strong>Abstract:</strong> {abstract}</p>
+            <p><strong>Authors:</strong> {authors.join(', ')}</p>
+            <p><strong>Date:</strong> {date}</p>
+            <p><strong>Publisher:</strong> {publisher}</p>
+            <p><strong>Keywords:</strong> {keywords.join(', ')}</p>
+            <Footer />
+        </div>
     );
-  };
-  
-  export default CollectionDetails;
+};
+
+export default CollectionDetails;

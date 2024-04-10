@@ -1,37 +1,34 @@
-import React from 'react';
 import './App.css';
-import { useState, useEffect } from 'react';
+import { useState, useEffect } from "react";
 import { Routes, Route, Link } from 'react-router-dom';
 import axios from 'axios';
 import Header from './components/Header';
-import SignUp from './components/SignUp';
-import Result from './Result'; 
+import Footer from './components/Footer';
 
-function Home() {
+function AdminHome() {
   const [collections, setCollections] = useState([]);
-  const [collectionsData, setCollectionsData] = useState([]);
+  const [loading, setLoading] = useState(false);
   const [currentPage, setCurrentPage] = useState(0);
   const itemsPerPage = 17; 
 
   useEffect(() => {
-    axios.get('http://localhost:3001/collections')
-      .then(response => {
-        setCollections(response.data);
-      })
-      .catch(error => {
-        console.error('Error fetching collections:', error);
-      });
+    const fetchCollections = async () => {
+      setLoading(true);
+      try {
+        const response = await fetch('http://localhost:3001/collections');
+        const data = await response.json();
+        setCollections(data);
+      } catch (error) {
+        console.error("Error fetching collections:", error);
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchCollections();
   }, []);
 
-  const fetchCollectionData = (collectionName) => {
-    axios.get(`http://localhost:3001/collectionData/${collectionName}`)
-      .then(response => {
-        setCollectionsData(response.data);
-      })
-      .catch(error => {
-        console.error('Error fetching collection data:', error);
-      });
-  };
+  if (loading) return <div>Loading collections...</div>;
 
   const sortAToZ = () => {
     const sortedCollections = [...collections].sort((a, b) => a.localeCompare(b));
@@ -81,22 +78,23 @@ function Home() {
                   </tr>
                 </thead>
                 <tbody>
-                  {displayedCollections.map((collection, index) => (
+                  {displayedCollections.map((collectionName, index) => (
                     <tr key={index}>
                       <td>
-                        <Link to={`/home/result/${collection}`} onClick={() => fetchCollectionData(collection)}>
-                          {collection}
+                        <Link to={`/collections/${encodeURIComponent(collectionName)}`}>
+                          {collectionName}
                         </Link>
                       </td>
                     </tr>
                   ))}
                 </tbody>
               </table>
-              <div className="pagination">
+              <div>
                 <button onClick={handlePreviousClick} disabled={currentPage <= 0}>Previous</button>
                 <button onClick={handleNextClick} disabled={(currentPage + 1) * itemsPerPage >= collections.length}>Next</button>
               </div>
             </div>
+            
             <div className="filterButtonContainer">
               <div className="filterDropdown">
                 <button className="filterButton">Filter Collections</button>
@@ -109,12 +107,10 @@ function Home() {
             </div>
           </div>
         } />
-        <Route path="/home/result/:collectionName" element={<Result collectionsData={collectionsData} />} />
-        
-        <Route path="/signup" element={<SignUp />} />
       </Routes>
+      <Footer />
     </div>
   );
 }
 
-export default Home;
+export default AdminHome;
