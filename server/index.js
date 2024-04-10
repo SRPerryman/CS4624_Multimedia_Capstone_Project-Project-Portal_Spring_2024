@@ -6,6 +6,8 @@ const app = express();
 const axios = require('axios'); 
 const projectModel = require('./Models/ProjectModel');
 require("dotenv").config();
+const path = require('path');
+const fs = require('fs'); // Import the fs module
 
 // Set up CORS middleware
 app.use(
@@ -115,6 +117,29 @@ app.get('/search', async (req, res) => {
     console.error("Error fetching projects:", error);
     res.status(500).send('Internal Server Error');
   }
+});
+
+
+
+// Serve files from the 'Projects' directory
+const projectsDirectory = path.join(__dirname, 'Projects');
+app.use('/projects', express.static(projectsDirectory));
+
+// Route to get files in the specific project folder
+app.get("/projects/:folderName", (req, res) => {
+  const folderName = req.params.folderName;
+  const folderPath = path.join(__dirname, 'Projects', folderName);
+  
+  // Read the contents of the directory
+  fs.readdir(folderPath, (err, files) => {
+      if (err) {
+          console.error('Error reading directory:', err);
+          res.status(500).json({ error: 'Error reading directory' });
+      } else {
+          // Send files as response
+          res.json(files);
+      }
+  });
 });
 
 
