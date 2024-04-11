@@ -99,7 +99,7 @@ app.get('/search', async (req, res) => {
       let query = {};
 
       if (author) {
-        query.Authors = author;
+        query.Authors = { $regex: new RegExp(author, 'i') };
       }
       if (year) {
         query['Date.0'] = year;
@@ -119,6 +119,34 @@ app.get('/search', async (req, res) => {
   }
 });
 
+app.put("/collections/:collectionName/add-author", async (req, res) => {
+  const { collectionName } = req.params;
+  const { author } = req.body;
+
+  if (!author) {
+      return res.status(400).json({ error: 'Author name must be provided' });
+  }
+
+  try {
+      const Project = projectModel(vtechworksConnection, collectionName);
+      const project = await Project.findOne(); // Assuming there is only one document per collection
+
+      if (!project) {
+          return res.status(404).json({ error: 'Project not found' });
+      }
+
+      // Add the new author
+      project.Authors.push(author);
+
+      // Save the updated project
+      await project.save();
+
+      res.status(200).json({ message: 'Author added successfully' });
+  } catch (error) {
+      console.error('Error adding author:', error);
+      res.status(500).json({ error: 'Internal Server Error' });
+  }
+});
 
 
 // Serve files from the 'Projects' directory

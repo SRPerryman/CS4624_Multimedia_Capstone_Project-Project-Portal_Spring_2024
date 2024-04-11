@@ -41,6 +41,8 @@ const Login = () => {
       const { success, message, user } = data;
       if (success) {
         handleSuccess(message);
+        localStorage.setItem('firstName', user.firstName);
+        localStorage.setItem('lastName', user.lastName);
         localStorage.setItem('userRole', user.role);
         setTimeout(() => {
           if (user.role === 'admin' || user.role === 'client') {

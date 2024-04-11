@@ -51,6 +51,8 @@ module.exports = (connection) => {
         user: {
           id: user._id,
           username: user.username,
+          firstName: user.firstName,
+          lastName: user.lastName, 
           role: user.role,
         },
       });

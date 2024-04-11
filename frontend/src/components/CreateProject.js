@@ -3,17 +3,16 @@ import axios from 'axios';
 import { ToastContainer, toast } from 'react-toastify';
 import Header from './Header';
 import Footer from './Footer';
-import './CreateProject.css'
-
+import './CreateProject.css';
 
 const CreateProject = () => {
   const [formData, setFormData] = useState({
     collectionName: '',
-    abstract: '',
-    authors: [''],
-    date: [''],
-    keywords: [''],
-    publisher: ''
+    Abstract: '',
+    Authors: [''],
+    Date: [''],
+    Keywords: [''],
+    Publisher: ''
   });
 
   const handleInputChange = (e) => {
@@ -21,7 +20,6 @@ const CreateProject = () => {
   };
 
   const handleArrayChange = (e, index, field) => {
-    // Use map to create a new array for authors, date, or keywords
     const updatedArray = formData[field].map((item, i) => {
       return i === index ? e.target.value : item;
     });
@@ -40,33 +38,34 @@ const CreateProject = () => {
   const handleSubmit = async (e) => {
     e.preventDefault();
     try {
+      const { collectionName, Abstract, Authors, Date, Keywords, Publisher } = formData;
       const projectData = {
-        collectionName: formData.collectionName,
+        collectionName,
         projectData: {
-          abstract: formData.abstract,
-          authors: formData.authors,
-          date: formData.date,
-          keywords: formData.keywords,
-          publisher: formData.publisher
+          Abstract,
+          Authors,
+          Date,
+          Keywords,
+          Publisher
         }
       };
       const response = await axios.post('http://localhost:3001/project', projectData);
       console.log(response.data);
       toast.success('Project created successfully!');
-      // Reset the form state
       setFormData({
         collectionName: '',
-        abstract: '',
-        authors: [''],
-        date: [''],
-        keywords: [''],
-        publisher: ''
+        Abstract: '',
+        Authors: [''],
+        Date: [''],
+        Keywords: [''],
+        Publisher: ''
       });
     } catch (error) {
       console.error(error);
-      toast.error('Error creating project: ' + error.response.data.message);
+      toast.error('Error creating project: ' + (error.response.data.message || error.message));
     }
   };
+  
 
   return (
     <>
@@ -82,70 +81,66 @@ const CreateProject = () => {
             required
           />
           <textarea
-            name="abstract"
-            value={formData.abstract}
+            name="Abstract"
+            value={formData.Abstract}
             onChange={handleInputChange}
             placeholder="Abstract"
             required
           />
-          {/* Date input fields */}
-          {formData.date.map((date, index) => (
+          {formData.Date.map((date, index) => (
             <div key={index}>
               <input
                 type="text"
                 value={date}
-                onChange={(e) => handleArrayChange(e, index, 'date')}
+                onChange={(e) => handleArrayChange(e, index, 'Date')}
                 placeholder={`Date #${index + 1}`}
                 required
               />
               {index > 0 && (
-                <button type="button" onClick={() => handleRemoveField(index, 'date')}>
+                <button type="button" onClick={() => handleRemoveField(index, 'Date')}>
                   Remove
                 </button>
               )}
             </div>
           ))}
-          <button type="button" onClick={() => handleAddField('date')}>Add Date</button>
-          {/* Authors input fields */}
-          {formData.authors.map((author, index) => (
+          <button type="button" onClick={() => handleAddField('Date')}>Add Date</button>
+          {formData.Authors.map((author, index) => (
             <div key={index}>
               <input
                 type="text"
                 value={author}
-                onChange={(e) => handleArrayChange(e, index, 'authors')}
+                onChange={(e) => handleArrayChange(e, index, 'Authors')}
                 placeholder={`Author #${index + 1}`}
                 required
               />
               {index > 0 && (
-                <button type="button" onClick={() => handleRemoveField(index, 'authors')}>
+                <button type="button" onClick={() => handleRemoveField(index, 'Authors')}>
                   Remove
                 </button>
               )}
             </div>
           ))}
-          <button type="button" onClick={() => handleAddField('authors')}>Add Author</button>
-          {/* Keywords input fields */}
-          {formData.authors.map((keyword, index) => (
+          <button type="button" onClick={() => handleAddField('Authors')}>Add Author</button>
+          {formData.Keywords.map((keyword, index) => (
             <div key={index}>
               <input
                 type="text"
                 value={keyword}
-                onChange={(e) => handleArrayChange(e, index, 'keywords')}
+                onChange={(e) => handleArrayChange(e, index, 'Keywords')}
                 placeholder={`Keyword #${index + 1}`}
-                required
               />
               {index > 0 && (
-                <button type="button" onClick={() => handleRemoveField(index, 'keywords')}>
+                <button type="button" onClick={() => handleRemoveField(index, 'Keywords')}>
                   Remove
                 </button>
               )}
             </div>
           ))}
-          <button type="button" onClick={() => handleAddField('keywords')}>Add Keyword</button>
+          <button type="button" onClick={() => handleAddField('Keywords')}>Add Keyword</button>
           <input
             type="text"
-            name="publisher"
-            value={formData.publisher}
+            name="Publisher"
+            value={formData.Publisher}
             onChange={handleInputChange}
             placeholder="Publisher"
           />

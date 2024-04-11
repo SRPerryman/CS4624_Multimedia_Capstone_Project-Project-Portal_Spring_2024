@@ -13,8 +13,12 @@ const CollectionDetails = () => {
     const [loading, setLoading] = useState(true);
     const { collectionName } = useParams();
     const [files, setFiles] = useState([]);
+    const [userRole, setUserRole] = useState('');
 
     useEffect(() => {
+        const role = localStorage.getItem('userRole');
+        setUserRole(role);
+
         const fetchCollectionDetails = async () => {
             try {
                 const response = await fetch(`http://localhost:3001/collections/${collectionName}/`);
@@ -49,23 +53,46 @@ const CollectionDetails = () => {
         return <div>Loading details...</div>;
     }
 
+    const joinProject = async () => {
+        const firstName = localStorage.getItem('firstName');
+        const lastName = localStorage.getItem('lastName');
+        const authorName = `${lastName}, ${firstName}`;
+    
+        if (authors.length >= 5) {
+            alert("This project already has 5 authors and cannot accept more.");
+            return;
+        }
+        try {
+            await axios.put(`http://localhost:3001/collections/${collectionName}/add-author`, { author: authorName });
+            setAuthors(prevAuthors => [...prevAuthors, authorName]);
+            alert("You have successfully joined the project!");
+        } catch (error) {
+            console.error('Error joining project:', error);
+            alert("Failed to join the project!");
+        }
+    };
+
     return (
         <div>
             <Header />
             <h2>Details for {collectionName}</h2>
             <p><strong>Abstract:</strong> {abstract}</p>
-            <p><strong>Authors:</strong> {authors.join(', ')}</p>
+            <div><strong>Authors:</strong></div>
+            {authors.map((author, index) => (
+                <div key={index}>{author}</div>
+            ))}
             <p><strong>Date:</strong> {date}</p>
             <p><strong>Publisher:</strong> {publisher}</p>
             <p><strong>Keywords:</strong> {keywords.join(', ')}</p>
-
             <h3>Files:</h3>
             <ul>
                 {files.map((file, index) => (
                     <p key={index}>{file}</p>
                 ))}
             </ul>
-
+            {userRole === 'student' && (
+                <button onClick={joinProject}>Join Project</button>
+            )}
             <Footer />
         </div>
     );
