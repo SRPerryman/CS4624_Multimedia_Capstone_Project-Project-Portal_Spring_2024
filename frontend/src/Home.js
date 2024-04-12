@@ -120,7 +120,7 @@ function Home() {
               <table className="collectionTable">
               <thead>
                 <tr>
-                  <th>Your Projects</th>
+                  <th>Your Project</th>
                 </tr>
               </thead>
               <tbody>

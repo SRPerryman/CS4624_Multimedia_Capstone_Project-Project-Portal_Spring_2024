@@ -7,6 +7,7 @@ import Footer from './components/Footer';
 
 function AdminHome() {
   const [collections, setCollections] = useState([]);
+  const [newCollections, setNewCollections] = useState([]);
   const [searchTerm, setSearchTerm] = useState('');
   const [searchYear, setSearchYear] = useState('');
   const [filteredCollections, setFilteredCollections] = useState([]);
@@ -36,6 +37,19 @@ function AdminHome() {
 
     fetchCollections();
   }, [searchYear]);
+
+  useEffect(() => {
+    const fetchNewCollections = async () => {
+      try {
+        const response = await axios.get('http://localhost:3001/search?year=2024');
+        setNewCollections(response.data);
+      } catch (error) {
+        console.error("Error fetching new collections:", error);
+      }
+    };
+
+    fetchNewCollections();
+  }, []);
 
   useEffect(() => {
     const filtered = collections.filter((collectionName) =>
@@ -179,6 +193,24 @@ function AdminHome() {
           <div className='App'>
             <div className='collectionDisplay'>
               <div className='banner'></div>
+              <table className="collectionTable">
+                <thead>
+                  <tr>
+                    <th className="tableHeader">Current Projects</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {newCollections.map((collectionName, index) => (
+                    <tr key={index}>
+                      <td>
+                        <Link to={`/collections/${encodeURIComponent(collectionName)}`}>
+                          {collectionName}
+                        </Link>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
               <table className="collectionTable">
                 <thead>
                   <tr>

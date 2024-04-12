@@ -18,6 +18,34 @@ const projectSchema = new mongoose.Schema({
   }],
   Publisher: {
     type: String
+  },
+  ShortTitle: {
+    type: String,
+    required: true
+  },
+  Description: {
+    type: String
+  },
+  Client: {
+    type: String
+  },
+  Deliverables: {
+    type: String
+  },
+  Impact: {
+    type: String
+  },
+  Skills: {
+    type: String
+  },
+  ProjectType: {
+    type: String
+  },
+  Semester: {
+    type: String
+  },
+  Year: {
+    type: String
   }
 });
 

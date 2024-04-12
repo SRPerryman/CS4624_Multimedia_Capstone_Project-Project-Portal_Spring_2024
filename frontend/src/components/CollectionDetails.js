@@ -5,11 +5,20 @@ import Footer from './Footer';
 import axios from 'axios';
 
 const CollectionDetails = () => {
+    const [shortTitle, setShortTitle] = useState('');
     const [abstract, setAbstract] = useState('');
+    const [description, setDescription] = useState('');
     const [authors, setAuthors] = useState([]);
     const [date, setDate] = useState('');
     const [publisher, setPublisher] = useState('');
     const [keywords, setKeywords] = useState([]);
+    const [client, setClient] = useState('');
+    const [deliverables, setDeliverables] = useState('');
+    const [impact, setImpact] = useState('');
+    const [skills, setSkills] = useState('');
+    const [projectType, setProjectType] = useState('');
+    const [semester, setSemester] = useState('');
+    const [year, setYear] = useState('');
     const [loading, setLoading] = useState(true);
     const { collectionName } = useParams();
     const [files, setFiles] = useState([]);
@@ -23,11 +32,20 @@ const CollectionDetails = () => {
             try {
                 const response = await fetch(`http://localhost:3001/collections/${collectionName}/`);
                 const data = await response.json();
+                setShortTitle(data[0].ShortTitle);
                 setAbstract(data[0].Abstract);
+                setDescription(data[0].Description);
                 setAuthors(data[0].Authors || []);
                 setDate(data[0].Date.join('-'));
                 setPublisher(data[0].Publisher || 'Not specified');
                 setKeywords(data[0].Keywords || []);
+                setClient(data[0].Client);
+                setDeliverables(data[0].Deliverables);
+                setImpact(data[0].Impact);
+                setSkills(data[0].Skills);
+                setProjectType(data[0].ProjectType);
+                setSemester(data[0].Semester);
+                setYear(data[0].Year);
             } catch (error) {
                 console.error("Error fetching collection details:", error);
             } finally {
@@ -76,6 +94,8 @@ const CollectionDetails = () => {
         <div>
             <Header />
             <h2>Details for {collectionName}</h2>
+            <p><strong>Short Title:</strong> {shortTitle}</p>
+            <p><strong>Description:</strong> {description}</p>
             <p><strong>Abstract:</strong> {abstract}</p>
             <div><strong>Authors:</strong></div>
             {authors.map((author, index) => (
@@ -84,6 +104,13 @@ const CollectionDetails = () => {
             <p><strong>Date:</strong> {date}</p>
             <p><strong>Publisher:</strong> {publisher}</p>
             <p><strong>Keywords:</strong> {keywords.join(', ')}</p>
+            <p><strong>Client:</strong> {client}</p>
+            <p><strong>Deliverables:</strong> {deliverables}</p>
+            <p><strong>Impact:</strong> {impact}</p>
+            <p><strong>Skills:</strong> {skills}</p>
+            <p><strong>Project Type:</strong> {projectType}</p>
+            <p><strong>Semester:</strong> {semester}</p>
+            <p><strong>Year:</strong> {year}</p>
             <h3>Files:</h3>
             <ul>
                 {files.map((file, index) => (

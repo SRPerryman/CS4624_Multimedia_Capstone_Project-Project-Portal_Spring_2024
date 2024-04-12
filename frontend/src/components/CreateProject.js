@@ -8,11 +8,20 @@ import './CreateProject.css';
 const CreateProject = () => {
   const [formData, setFormData] = useState({
     collectionName: '',
+    ShortTitle: '',
     Abstract: '',
     Authors: [''],
     Date: [''],
     Keywords: [''],
-    Publisher: ''
+    Publisher: '',
+    Description: '',
+    Client: '',
+    Deliverables: '',
+    Impact: '',
+    Skills: '',
+    ProjectType: '',
+    Semester: '',
+    Year: ''
   });
 
   const handleInputChange = (e) => {
@@ -38,56 +47,113 @@ const CreateProject = () => {
   const handleSubmit = async (e) => {
     e.preventDefault();
     try {
-      const { collectionName, Abstract, Authors, Date, Keywords, Publisher } = formData;
+      const { collectionName, ShortTitle, Abstract, Authors, Description, Date, Keywords, Publisher, Client, Deliverables, Impact, Skills, ProjectType, Semester, Year } = formData;
       const projectData = {
-        collectionName,
+        collectionName, 
         projectData: {
+          ShortTitle,
           Abstract,
-          Authors,
+          Authors, 
           Date,
           Keywords,
-          Publisher
+          Publisher,
+          Description,
+          Client,
+          Deliverables,
+          Impact,
+          Skills,
+          ProjectType, 
+          Semester,
+          Year
         }
-      };
+      }
       const response = await axios.post('http://localhost:3001/project', projectData);
       console.log(response.data);
       toast.success('Project created successfully!');
       setFormData({
         collectionName: '',
+        ShortTitle: '',
         Abstract: '',
         Authors: [''],
         Date: [''],
         Keywords: [''],
-        Publisher: ''
+        Publisher: '',
+        Description: '',
+        Client: '',
+        Deliverables: '',
+        Impact: '',
+        Skills: '',
+        ProjectType: '',
+        Semester: '',
+        Year: ''
       });
     } catch (error) {
       console.error(error);
       toast.error('Error creating project: ' + (error.response.data.message || error.message));
     }
   };
-  
 
   return (
     <>
       <ToastContainer position="top-center" />
       <Header />
-        <form onSubmit={handleSubmit}>
-          <input
-            type="text"
-            name="collectionName"
-            value={formData.collectionName}
-            onChange={handleInputChange}
-            placeholder="Collection Name"
-            required
-          />
-          <textarea
-            name="Abstract"
-            value={formData.Abstract}
-            onChange={handleInputChange}
-            placeholder="Abstract"
-            required
-          />
-          {formData.Date.map((date, index) => (
+      <form onSubmit={handleSubmit}>
+        <input
+          type="text"
+          name="collectionName"
+          value={formData.collectionName}
+          onChange={handleInputChange}
+          placeholder="Long Title"
+          required
+        />
+
+        <input
+          type="text"
+          name="ShortTitle"
+          value={formData.ShortTitle}
+          onChange={handleInputChange}
+          placeholder="Short Title"
+          required
+        />
+        <textarea
+          name="Abstract"
+          value={formData.Abstract}
+          onChange={handleInputChange}
+          placeholder="Abstract"
+          required
+        />
+        <textarea
+          name="Description"
+          value={formData.Description}
+          onChange={handleInputChange}
+          placeholder="Description"
+          required
+        />
+        <input
+          type="text"
+          name="Client"
+          value={formData.Client}
+          onChange={handleInputChange}
+          placeholder="Client"
+        />
+        {formData.Authors.map((author, index) => (
+          <div key={index}>
+            <input
+              type="text"
+              value={author}
+              onChange={(e) => handleArrayChange(e, index, 'Authors')}
+              placeholder={`Author #${index + 1}`}
+              required
+            />
+            {index > 0 && (
+              <button type="button" onClick={() => handleRemoveField(index, 'Authors')}>
+                Remove
+              </button>
+            )}
+          </div>
+        ))}
+        <button type="button" onClick={() => handleAddField('Authors')}>Add Author</button>
+        {formData.Date.map((date, index) => (
             <div key={index}>
               <input
                 type="text"
@@ -103,25 +169,7 @@ const CreateProject = () => {
               )}
             </div>
           ))}
-          <button type="button" onClick={() => handleAddField('Date')}>Add Date</button>
-          {formData.Authors.map((author, index) => (
-            <div key={index}>
-              <input
-                type="text"
-                value={author}
-                onChange={(e) => handleArrayChange(e, index, 'Authors')}
-                placeholder={`Author #${index + 1}`}
-                required
-              />
-              {index > 0 && (
-                <button type="button" onClick={() => handleRemoveField(index, 'Authors')}>
-                  Remove
-                </button>
-              )}
-            </div>
-          ))}
-          <button type="button" onClick={() => handleAddField('Authors')}>Add Author</button>
-          {formData.Keywords.map((keyword, index) => (
+        {formData.Keywords.map((keyword, index) => (
             <div key={index}>
               <input
                 type="text"
@@ -144,6 +192,49 @@ const CreateProject = () => {
             onChange={handleInputChange}
             placeholder="Publisher"
           />
+
+        <input
+          type="text"
+          name="Deliverables"
+          value={formData.Deliverables}
+          onChange={handleInputChange}
+          placeholder="Deliverables"
+        />
+        <input
+          type="text"
+          name="Impact"
+          value={formData.Impact}
+          onChange={handleInputChange}
+          placeholder="Impact"
+        />
+        <input
+          type="text"
+          name="Skills"
+          value={formData.Skills}
+          onChange={handleInputChange}
+          placeholder="Skills"
+        />
+        <input
+          type="text"
+          name="ProjectType"
+          value={formData.ProjectType}
+          onChange={handleInputChange}
+          placeholder="Project Type"
+        />
+        <input
+          type="text"
+          name="Semester"
+          value={formData.Semester}
+          onChange={handleInputChange}
+          placeholder="Semester"
+        />
+        <input
+          type="text"
+          name="Year"
+          value={formData.Year}
+          onChange={handleInputChange}
+          placeholder="Year"
+        />
           <button type="submit">Create Project</button>
         </form>
       <Footer />
