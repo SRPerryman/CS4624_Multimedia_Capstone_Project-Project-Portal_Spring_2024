@@ -44,6 +44,8 @@ const Login = () => {
         localStorage.setItem('firstName', user.firstName);
         localStorage.setItem('lastName', user.lastName);
         localStorage.setItem('userRole', user.role);
+        localStorage.setItem('username', user.username);
+        localStorage.setItem('project', user.project);
         setTimeout(() => {
           if (user.role === 'admin' || user.role === 'client') {
             navigate("/adminhome");

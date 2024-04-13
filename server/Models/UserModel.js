@@ -28,6 +28,10 @@ const userSchema = new mongoose.Schema({
     type: Date,
     default: new Date(),
   },
+  project: {
+    type: String,
+    default: ''
+  }
 });
 
 userSchema.pre("save", async function () {

@@ -58,8 +58,6 @@ function AdminHome() {
     setFilteredCollections(filtered);
   }, [searchTerm, collections]);
 
-  if (loading) return <div>Loading projects...</div>;
-
   const totalPages = Math.ceil(filteredCollections.length / itemsPerPage);
 
   const handlePageClick = (page) => {
@@ -83,6 +81,9 @@ function AdminHome() {
       setLoading(false);
     }
   };
+
+  if (loading) return <div>Loading projects...</div>;
+  
   const sortAToZ = () => {
     const sortedCollections = [...collections].sort((a, b) => a.localeCompare(b));
     setCollections(sortedCollections);

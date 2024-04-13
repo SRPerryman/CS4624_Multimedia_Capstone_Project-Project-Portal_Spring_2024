@@ -10,8 +10,11 @@ function Home() {
   const [loading, setLoading] = useState(false);
   const [currentPage, setCurrentPage] = useState(0);
   const itemsPerPage = 17; 
-  const [yourProjects, setYourProjects] = useState([]);
-  const [authorName, setAuthorName] = useState('');
+  const [userProject, setUserProject] = useState('');
+  const [username, setUsername] = useState(localStorage.getItem('username') || '');
+  const firstName = localStorage.getItem('firstName');
+  const lastName = localStorage.getItem('lastName');
+  const authorName = `${lastName}, ${firstName}`;
 
   useEffect(() => {
     const fetchCollections = async () => {
@@ -31,30 +34,19 @@ function Home() {
   }, []);
 
   useEffect(() => {
-    const fetchAuthorName = () => {
-      const firstName = localStorage.getItem('firstName');
-        const lastName = localStorage.getItem('lastName');
-        const name = `${lastName}, ${firstName}`;
-      setAuthorName(name);
+    const fetchUserData = async () => {
+      if (username) {
+        try {
+          const { data } = await axios.get(`http://localhost:3001/users/${encodeURIComponent(username)}`);
+          setUserProject(data.user.project);
+        } catch (error) {
+          console.error("Error fetching user data:", error);
+        }
+      }
     };
 
-    fetchAuthorName();
-  }, []);
-
-  useEffect(() => {
-    if (authorName) {
-      const fetchYourProjects = async () => {
-        try {
-          const response = await axios.get(`http://localhost:3001/search?author=${encodeURIComponent(authorName)}`);
-          setYourProjects(response.data);
-        } catch (error) {
-          console.error("Error fetching your projects:", error);
-        }
-      };
-
-      fetchYourProjects();
-    }
-  }, [authorName]);
+    fetchUserData();
+  }, [username]);
 
   if (loading) return <div>Loading projects...</div>;
 
@@ -91,6 +83,51 @@ function Home() {
     setCurrentPage(currentPage + 1);
   };
 
+  const leaveProject = async () => {
+    if (!userProject || userProject === "") {
+      alert("You haven't signed up for a project.");
+      return;
+    }
+    
+    if (!window.confirm('Are you sure you want to leave this project?')) {
+      return;
+    }
+  
+    try {
+      const removeProjectResponse = await axios.put('http://localhost:3001/users/remove-project', {
+        username: username,
+      });
+      console.log('CollectionName:', userProject, 'Author:', authorName);
+
+  
+      if (removeProjectResponse.data.success) {
+        // Axios DELETE requests need to have the body passed in the `data` property of the config object
+        const removeAuthorResponse = await axios.delete(`http://localhost:3001/collections/${userProject}/remove-author`, {
+          headers: {
+            'Content-Type': 'application/json'
+          },
+          data: {
+            author: authorName
+          }
+        });
+  
+        if (removeAuthorResponse.data.message === 'Author removed successfully') {
+          // Update local UI state
+          setUserProject(''); // Clear the local state project
+          localStorage.setItem('project', ''); // Clear the project from localStorage
+          alert('You have successfully left the project.');
+        } else {
+          throw new Error('Failed to remove author from project.');
+        }
+      } else {
+        throw new Error('Failed to remove project from user.');
+      }
+    } catch (error) {
+      console.error('Error leaving project:', error);
+      alert(error.response?.data?.error || error.message || "Failed to leave the project.");
+    }
+  };
+
   return (
     <div>
       <Header />
@@ -124,16 +161,17 @@ function Home() {
                 </tr>
               </thead>
               <tbody>
-                {yourProjects.map((projectName, index) => (
-                  <tr key={index}>
+                  <tr>
                     <td>
-                      <Link to={`/collections/${encodeURIComponent(projectName)}`}>
-                        {projectName}
-                      </Link>
+                      {userProject && (
+                        <Link to={`/collections/${encodeURIComponent(userProject)}`}>
+                          {userProject}
+                        </Link>
+                      )}
                     </td>
                   </tr>
-                ))}
-              </tbody>
+                </tbody>
+                <button onClick={leaveProject}>Leave Project</button>
             </table>
               <div>
                 <button onClick={handlePreviousClick} disabled={currentPage <= 0}>Previous</button>

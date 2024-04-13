@@ -148,6 +148,36 @@ app.put("/collections/:collectionName/add-author", async (req, res) => {
   }
 });
 
+app.delete("/collections/:collectionName/remove-author", async (req, res) => {
+  const { collectionName } = req.params;
+  const { author } = req.body;
+
+  if (!author) {
+    return res.status(400).json({ error: 'Author name must be provided' });
+  }
+
+  try {
+    const Project = projectModel(vtechworksConnection, collectionName);
+    const project = await Project.findOne();
+
+    if (!project) {
+      return res.status(404).json({ error: 'Project not found' });
+    }
+
+    // Remove the author
+    const authorIndex = project.Authors.indexOf(author);
+    if (authorIndex > -1) {
+      project.Authors.splice(authorIndex, 1);
+      await project.save();
+      res.status(200).json({ message: 'Author removed successfully' });
+    } else {
+      res.status(404).json({ error: 'Author not found in project' });
+    }
+  } catch (error) {
+    console.error('Error removing author:', error);
+    res.status(500).json({ error: 'Internal Server Error' });
+  }
+});
 
 // Serve files from the 'Projects' directory
 const projectsDirectory = path.join(__dirname, 'Projects');

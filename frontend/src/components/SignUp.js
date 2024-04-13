@@ -38,11 +38,20 @@ const Signup = () => {
         },
         { withCredentials: true }
       );
-      const { success, message } = data;
+      const { success, message, user } = data;
       if (success) {
         handleSuccess(message);
+        localStorage.setItem('firstName', user.firstName);
+        localStorage.setItem('lastName', user.lastName);
+        localStorage.setItem('userRole', user.role);
+        localStorage.setItem('username', user.username);
+        localStorage.setItem('project', user.project);
         setTimeout(() => {
-          navigate("/home");
+          if (user.role === 'client') {
+            navigate("/adminhome");
+          } else {
+            navigate("/home");
+          }
         }, 1000);
       } else {
         handleError(message);

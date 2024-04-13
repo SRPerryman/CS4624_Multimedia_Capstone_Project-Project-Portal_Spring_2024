@@ -5,20 +5,29 @@ module.exports = (connection) => {
 
   const Signup = async (req, res, next) => {
     try {
-      const { firstName, lastName, password, username, role, createdAt } = req.body;
+      const { firstName, lastName, password, username, role, project, createdAt } = req.body;
       const existingUser = await User.findOne({ username });
       if (existingUser) {
         return res.json({ message: "User already exists" });
       }
-      const user = await User.create({ firstName, lastName, password, username, role, createdAt });
+      const user = await User.create({ firstName, lastName, password, username, role, project, createdAt });
       const token = createSecretToken(user._id);
       res.cookie("token", token, {
         withCredentials: true,
         httpOnly: false,
       });
-      res
-        .status(201)
-        .json({ message: "User signed in successfully", success: true, user });
+      res.status(201).json({
+        message: "User signed up successfully",
+        success: true,
+        user: {
+          id: user._id,
+          username: user.username,
+          firstName: user.firstName,
+          lastName: user.lastName, 
+          role: user.role,
+          project: user.project
+        },
+      });
       if (next) next();
     } catch (error) {
       console.error(error);
@@ -54,6 +63,7 @@ module.exports = (connection) => {
           firstName: user.firstName,
           lastName: user.lastName, 
           role: user.role,
+          project: user.project
         },
       });
     } catch (error) {
@@ -85,5 +95,69 @@ module.exports = (connection) => {
     }
   };
 
-  return { Signup, Login, CreateUser };
+  const GetAllUsers = async (req, res) => {
+    try {
+      const users = await User.find({});
+      res.status(200).json({ success: true, users });
+    } catch (error) {
+      console.error(error);
+      res.status(500).json({ message: "An error occurred while retrieving users", error: error });
+    }
+  };
+
+  const GetUserByUsername = async (req, res) => {
+    try {
+      const { username } = req.params; 
+      const user = await User.findOne({ username: username }).lean();
+  
+      if (!user) {
+        return res.status(404).json({ message: "User not found" });
+      }
+      res.status(200).json({ success: true, user: user });
+    } catch (error) {
+      console.error(error);
+      res.status(500).json({ message: "An error occurred", error: error });
+    }
+  };
+  
+  
+
+  const AddProjectToUser = async (req, res) => {
+    try {
+        const { username, project } = req.body;
+        const user = await User.findOneAndUpdate(
+            { username: username },
+            { $set: { project: project } },
+            { new: true }
+        );
+        if (!user) {
+            return res.status(404).json({ message: "User not found" });
+        }
+        res.status(200).json({ success: true, message: "Project added successfully", user });
+    } catch (error) {
+        console.error(error);
+        res.status(500).json({ message: "An error occurred", error: error });
+    }
+  };
+
+  const RemoveProjectFromUser = async (req, res) => {
+    try {
+        const { username } = req.body; 
+        const user = await User.findOneAndUpdate(
+            { username: username },
+            { $set: { project: "" } },
+            { new: true }
+        );
+        if (!user) {
+            return res.status(404).json({ message: "User not found" });
+        }
+        res.status(200).json({ success: true, message: "Project removed successfully", user });
+    } catch (error) {
+        console.error(error);
+        res.status(500).json({ message: "An error occurred", error: error });
+    }
+};
+
+
+  return { Signup, Login, CreateUser, GetAllUsers, GetUserByUsername, AddProjectToUser, RemoveProjectFromUser };
 };

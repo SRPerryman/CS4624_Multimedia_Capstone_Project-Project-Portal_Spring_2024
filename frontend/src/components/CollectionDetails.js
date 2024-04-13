@@ -23,6 +23,12 @@ const CollectionDetails = () => {
     const { collectionName } = useParams();
     const [files, setFiles] = useState([]);
     const [userRole, setUserRole] = useState('');
+    const firstName = localStorage.getItem('firstName');
+    const lastName = localStorage.getItem('lastName');
+    const authorName = `${lastName}, ${firstName}`;
+
+    const username = localStorage.getItem('username');
+    const [userProject, setUserProject] = useState(localStorage.getItem('project') || '');
 
     useEffect(() => {
         const role = localStorage.getItem('userRole');
@@ -72,17 +78,22 @@ const CollectionDetails = () => {
     }
 
     const joinProject = async () => {
-        const firstName = localStorage.getItem('firstName');
-        const lastName = localStorage.getItem('lastName');
-        const authorName = `${lastName}, ${firstName}`;
+        
+        if (userProject) {
+            alert("You are already assigned to a project and cannot join another.");
+            return;
+        }
     
         if (authors.length >= 5) {
             alert("This project already has 5 authors and cannot accept more.");
             return;
         }
         try {
+            await axios.post('http://localhost:3001/users/add-project', {username: username, project: collectionName });
             await axios.put(`http://localhost:3001/collections/${collectionName}/add-author`, { author: authorName });
             setAuthors(prevAuthors => [...prevAuthors, authorName]);
+            localStorage.setItem('project', collectionName);
+            setUserProject(collectionName);
             alert("You have successfully joined the project!");
         } catch (error) {
             console.error('Error joining project:', error);
@@ -117,7 +128,7 @@ const CollectionDetails = () => {
                     <p key={index}>{file}</p>
                 ))}
             </ul>
-            {userRole === 'student' && (
+            {userRole === 'student' && userProject === "" && (
                 <button onClick={joinProject}>Join Project</button>
             )}
             <Footer />
