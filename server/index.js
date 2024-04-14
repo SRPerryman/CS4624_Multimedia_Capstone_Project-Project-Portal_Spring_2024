@@ -92,7 +92,7 @@ async function getCollectionNames() {
 }
 
 app.get('/search', async (req, res) => {
-  const { author, year } = req.query;
+  const { author, year, semester } = req.query;
   let matchingCollectionNames = [];
 
   try {
@@ -103,10 +103,17 @@ app.get('/search', async (req, res) => {
       let query = {};
 
       if (author) {
-        query.Authors = { $regex: new RegExp(author, 'i') };
+        query.Authors = { $regex: new RegExp(author, 'i') }; // Case insensitive regex search for author
       }
       if (year) {
         query['Date.0'] = year;
+      }
+      if (semester) {
+        if (semester.toLowerCase() === 'spring') {
+          query['Date.1'] = { $in: ['01', '02', '03', '04', '05', '06'] }; // Months January to June
+        } else if (semester.toLowerCase() === 'fall') {
+          query['Date.1'] = { $in: ['07', '08', '09', '10', '11', '12'] }; // Months July to December
+        }
       }
 
       const document = await Project.findOne(query);

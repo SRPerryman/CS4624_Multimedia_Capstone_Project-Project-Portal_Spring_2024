@@ -64,12 +64,13 @@ function AdminHome() {
     setCurrentPage(page);
   };
 
-  const fetchCollections = async (year) => {
+  const fetchCollections = async (selection) => {
     setLoading(true);
     try {
       let url = 'http://localhost:3001/collections';
-      if (year) {
-        url = `http://localhost:3001/search?year=${year}`;
+      if (selection) {
+        const [semester, year] = selection.split('-');
+        url = `http://localhost:3001/search?year=${year}&semester=${semester}`;
       }
       const response = await fetch(url);
       const data = await response.json();
@@ -81,9 +82,10 @@ function AdminHome() {
       setLoading(false);
     }
   };
+  
 
   if (loading) return <div>Loading projects...</div>;
-  
+
   const sortAToZ = () => {
     const sortedCollections = [...collections].sort((a, b) => a.localeCompare(b));
     setCollections(sortedCollections);
@@ -109,15 +111,11 @@ function AdminHome() {
     setCurrentPage(0);
   };
 
-  const handleYearChange = (event) => {
-    const selectedYear = event.target.value;
-    setSearchYear(selectedYear);
-    if (selectedYear !== "") {
-      setShowYearDropdown(false);
-      fetchCollections(selectedYear);
-    }
-    setCurrentPage(0);
+  const handleYearChange = (e) => {
+    const selection = e.target.value;
+    fetchCollections(selection);
   };
+  
 
   const displayedCollections = filteredCollections.slice(
     currentPage * itemsPerPage,
@@ -180,12 +178,17 @@ function AdminHome() {
           {/* Second dropdown for selecting year */}
           {showYearDropdown && (
             <select className="yearDropdown" value={searchYear} onChange={handleYearChange}>
-              <option value="">Select Year</option>
-              {[...Array(15)].map((_, i) => {
-                const year = 2012 + i;
-                return <option key={year} value={String(year)}>{year}</option>;
-              })}
-            </select>
+            <option value="">Select Year and Semester</option>
+            {[...Array(13)].map((_, i) => {
+              const year = 2012 + i;
+              return (
+                <>
+                  <option key={`Spring-${year}`} value={`Spring-${year}`}>{`Spring ${year}`}</option>
+                  <option key={`Fall-${year}`} value={`Fall-${year}`}>{`Fall ${year}`}</option>
+                </>
+              );
+            })}
+          </select>
           )}
         </div>
       </div>
@@ -256,7 +259,6 @@ function AdminHome() {
                 &gt;
               </button>
             </div>
-            <Footer />
             <div className="adminControls">
               <Link to="/create-user">
                 <button type="button">Create New User</button>
