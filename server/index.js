@@ -8,6 +8,7 @@ const projectModel = require('./Models/ProjectModel');
 require("dotenv").config();
 const path = require('path');
 const fs = require('fs'); // Import the fs module
+const PORT = process.env.PORT;
 
 // Set up CORS middleware
 app.use(
@@ -24,9 +25,12 @@ app.use(cookieParser());
 // Parse JSON request bodies
 app.use(express.json());
 
-// Connect to MongoDB
-const vtechworksDbUri = "mongodb+srv://Student:CapSt0necsP0rt4l@vtechworks.wwlkm1i.mongodb.net/VTechWorks?retryWrites=true&w=majority";
-const usersDbUri = "mongodb+srv://Student:CapSt0necsP0rt4l@vtechworks.wwlkm1i.mongodb.net/Users?retryWrites=true&w=majority";
+// Connect to MongoDB Atlas
+const vtechworksDbUri = process.env.VTECH_URI;
+const usersDbUri = process.env.USER_URI;
+
+// Connect to MongoDB Local
+//const vtechworksDbUri = process.env.TESTLOCAL;
 
 const vtechworksConnection = mongoose.createConnection(vtechworksDbUri, {
   useNewUrlParser: true,
@@ -201,6 +205,6 @@ app.get("/projects/:folderName", (req, res) => {
 });
 
 
-app.listen(3001, () => {
-  console.log("SERVER IN OPERATION!!");
+app.listen(PORT, () => {
+  console.log(`Server is running on port ${PORT}`);
 });
