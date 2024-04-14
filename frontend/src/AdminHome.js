@@ -82,7 +82,7 @@ function AdminHome() {
       setLoading(false);
     }
   };
-  
+
 
   if (loading) return <div>Loading projects...</div>;
 
@@ -115,20 +115,12 @@ function AdminHome() {
     const selection = e.target.value;
     fetchCollections(selection);
   };
-  
+
 
   const displayedCollections = filteredCollections.slice(
     currentPage * itemsPerPage,
     (currentPage + 1) * itemsPerPage
   );
-
-  const handlePreviousClick = () => {
-    setCurrentPage(currentPage - 1);
-  };
-
-  const handleNextClick = () => {
-    setCurrentPage(currentPage + 1);
-  };
 
   const handleFilterChange = (value) => {
     if (value === "selectYear") {
@@ -178,17 +170,17 @@ function AdminHome() {
           {/* Second dropdown for selecting year */}
           {showYearDropdown && (
             <select className="yearDropdown" value={searchYear} onChange={handleYearChange}>
-            <option value="">Select Year and Semester</option>
-            {[...Array(13)].map((_, i) => {
-              const year = 2012 + i;
-              return (
-                <>
-                  <option key={`Spring-${year}`} value={`Spring-${year}`}>{`Spring ${year}`}</option>
-                  <option key={`Fall-${year}`} value={`Fall-${year}`}>{`Fall ${year}`}</option>
-                </>
-              );
-            })}
-          </select>
+              <option value="">Select Year and Semester</option>
+              {[...Array(13)].map((_, i) => {
+                const year = 2012 + i;
+                return (
+                  <>
+                    <option key={`Spring-${year}`} value={`Spring-${year}`}>{`Spring ${year}`}</option>
+                    <option key={`Fall-${year}`} value={`Fall-${year}`}>{`Fall ${year}`}</option>
+                  </>
+                );
+              })}
+            </select>
           )}
         </div>
       </div>
@@ -218,7 +210,7 @@ function AdminHome() {
               <table className="collectionTable">
                 <thead>
                   <tr>
-                  <th className="tableHeader">Previous Projects</th>
+                    <th className="tableHeader">Previous Projects</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -245,9 +237,12 @@ function AdminHome() {
                 {Array.from({ length: totalPages }, (_, index) => (
                   <Link
                     key={index}
-                    to={`/?page=${index + 1}`}
+                    to={`#`} 
                     className={currentPage === index ? "active" : ""}
-                    onClick={() => handlePageClick(index)}
+                    onClick={(e) => {
+                      e.preventDefault();
+                      handlePageClick(index); 
+                    }}
                   >
                     {index + 1}
                   </Link>

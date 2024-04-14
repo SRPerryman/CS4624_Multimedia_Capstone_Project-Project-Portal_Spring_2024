@@ -15,6 +15,9 @@ function Home() {
   const firstName = localStorage.getItem('firstName');
   const lastName = localStorage.getItem('lastName');
   const authorName = `${lastName}, ${firstName}`;
+  const [searchTerm, setSearchTerm] = useState('');
+  const [searchYear, setSearchYear] = useState('');
+  const [filteredCollections, setFilteredCollections] = useState([]);
 
   useEffect(() => {
     const fetchCollections = async () => {
@@ -75,12 +78,10 @@ function Home() {
     (currentPage + 1) * itemsPerPage
   );
 
-  const handlePreviousClick = () => {
-    setCurrentPage(currentPage - 1);
-  };
+  const totalPages = Math.ceil(filteredCollections.length / itemsPerPage);
 
-  const handleNextClick = () => {
-    setCurrentPage(currentPage + 1);
+  const handlePageClick = (page) => {
+    setCurrentPage(page);
   };
 
   const leaveProject = async () => {
@@ -139,7 +140,7 @@ function Home() {
               <table className="collectionTable">
                 <thead>
                   <tr>
-                    <th>Current Projects</th>
+                  <th className="tableHeader">Current Projects</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -157,7 +158,7 @@ function Home() {
               <table className="collectionTable">
               <thead>
                 <tr>
-                  <th>Your Project</th>
+                  <th className="tableHeader"> Your Project</th>
                 </tr>
               </thead>
               <tbody>
@@ -173,10 +174,42 @@ function Home() {
                 </tbody>
                 <button onClick={leaveProject}>Leave Project</button>
             </table>
-              <div>
-                <button onClick={handlePreviousClick} disabled={currentPage <= 0}>Previous</button>
-                <button onClick={handleNextClick} disabled={(currentPage + 1) * itemsPerPage >= collections.length}>Next</button>
+            <div className="paginationContainer">
+              {/* Backward arrow */}
+              <button onClick={() => handlePageClick(currentPage - 1)} disabled={currentPage <= 0}>
+                &lt;
+              </button>
+
+              {/* Page links */}
+              <div className="pageLinks">
+                {Array.from({ length: totalPages }, (_, index) => (
+                  <Link
+                    key={index}
+                    to={`#`} 
+                    className={currentPage === index ? "active" : ""}
+                    onClick={(e) => {
+                      e.preventDefault();
+                      handlePageClick(index); 
+                    }}
+                  >
+                    {index + 1}
+                  </Link>
+                ))}
               </div>
+
+              {/* Forward arrow */}
+              <button onClick={() => handlePageClick(currentPage + 1)} disabled={currentPage >= totalPages - 1}>
+                &gt;
+              </button>
+            </div>
+            <div className="adminControls">
+              <Link to="/create-user">
+                <button type="button">Create New User</button>
+              </Link>
+              <Link to="/create-project">
+                <button type="button">Create Project</button>
+              </Link>
+            </div>
             </div>
             
             <div className="filterButtonContainer">
