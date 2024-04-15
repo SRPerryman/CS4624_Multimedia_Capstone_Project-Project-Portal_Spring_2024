@@ -3,32 +3,18 @@ import { useParams } from 'react-router-dom';
 import Header from './Header';
 import Footer from './Footer';
 import axios from 'axios';
+import './CollectionDetails.css';
 
 const CollectionDetails = () => {
-    const [shortTitle, setShortTitle] = useState('');
     const [abstract, setAbstract] = useState('');
-    const [description, setDescription] = useState('');
     const [authors, setAuthors] = useState([]);
     const [date, setDate] = useState('');
     const [publisher, setPublisher] = useState('');
     const [keywords, setKeywords] = useState([]);
-    const [client, setClient] = useState('');
-    const [deliverables, setDeliverables] = useState('');
-    const [impact, setImpact] = useState('');
-    const [skills, setSkills] = useState('');
-    const [projectType, setProjectType] = useState('');
-    const [semester, setSemester] = useState('');
-    const [year, setYear] = useState('');
     const [loading, setLoading] = useState(true);
     const { collectionName } = useParams();
     const [files, setFiles] = useState([]);
     const [userRole, setUserRole] = useState('');
-    const firstName = localStorage.getItem('firstName');
-    const lastName = localStorage.getItem('lastName');
-    const authorName = `${lastName}, ${firstName}`;
-
-    const username = localStorage.getItem('username');
-    const [userProject, setUserProject] = useState(localStorage.getItem('project') || '');
 
     useEffect(() => {
         const role = localStorage.getItem('userRole');
@@ -38,20 +24,11 @@ const CollectionDetails = () => {
             try {
                 const response = await fetch(`http://localhost:3001/collections/${collectionName}/`);
                 const data = await response.json();
-                setShortTitle(data[0].ShortTitle);
                 setAbstract(data[0].Abstract);
-                setDescription(data[0].Description);
                 setAuthors(data[0].Authors || []);
                 setDate(data[0].Date.join('-'));
                 setPublisher(data[0].Publisher || 'Not specified');
                 setKeywords(data[0].Keywords || []);
-                setClient(data[0].Client);
-                setDeliverables(data[0].Deliverables);
-                setImpact(data[0].Impact);
-                setSkills(data[0].Skills);
-                setProjectType(data[0].ProjectType);
-                setSemester(data[0].Semester);
-                setYear(data[0].Year);
             } catch (error) {
                 console.error("Error fetching collection details:", error);
             } finally {
@@ -78,22 +55,17 @@ const CollectionDetails = () => {
     }
 
     const joinProject = async () => {
-        
-        if (userProject) {
-            alert("You are already assigned to a project and cannot join another.");
-            return;
-        }
+        const firstName = localStorage.getItem('firstName');
+        const lastName = localStorage.getItem('lastName');
+        const authorName = `${lastName}, ${firstName}`;
     
         if (authors.length >= 5) {
             alert("This project already has 5 authors and cannot accept more.");
             return;
         }
         try {
-            await axios.post('http://localhost:3001/users/add-project', {username: username, project: collectionName });
             await axios.put(`http://localhost:3001/collections/${collectionName}/add-author`, { author: authorName });
             setAuthors(prevAuthors => [...prevAuthors, authorName]);
-            localStorage.setItem('project', collectionName);
-            setUserProject(collectionName);
             alert("You have successfully joined the project!");
         } catch (error) {
             console.error('Error joining project:', error);
@@ -102,38 +74,39 @@ const CollectionDetails = () => {
     };
 
     return (
-        <div>
-            <Header />
-            <h2>Details for {collectionName}</h2>
-            <p><strong>Short Title:</strong> {shortTitle}</p>
-            <p><strong>Description:</strong> {description}</p>
+        <div className="container">
+        <Header />
+        <h2>Details for {collectionName}</h2>
+        <div className="section">
             <p><strong>Abstract:</strong> {abstract}</p>
-            <div><strong>Authors:</strong></div>
-            {authors.map((author, index) => (
-                <div key={index}>{author}</div>
-            ))}
+        </div>
+        <div className="section">
+            <h3>Authors</h3>
+            <div className="author-grid">
+                {authors.map((author, index) => (
+                    <div key={index} className="author-card">{author}</div>
+                ))}
+            </div>
+        </div>
+        <div className="section">
             <p><strong>Date:</strong> {date}</p>
             <p><strong>Publisher:</strong> {publisher}</p>
             <p><strong>Keywords:</strong> {keywords.join(', ')}</p>
-            <p><strong>Client:</strong> {client}</p>
-            <p><strong>Deliverables:</strong> {deliverables}</p>
-            <p><strong>Impact:</strong> {impact}</p>
-            <p><strong>Skills:</strong> {skills}</p>
-            <p><strong>Project Type:</strong> {projectType}</p>
-            <p><strong>Semester:</strong> {semester}</p>
-            <p><strong>Year:</strong> {year}</p>
-            <h3>Files:</h3>
-            <ul>
-                {files.map((file, index) => (
-                    <p key={index}>{file}</p>
-                ))}
-            </ul>
-            {userRole === 'student' && userProject === "" && (
-                <button onClick={joinProject}>Join Project</button>
-            )}
-            <Footer />
         </div>
+        <div className="section">
+            <h3>Files</h3>
+            {files.map((file, index) => (
+                <div key={index} className="file-card">{file}</div>
+            ))}
+        </div>
+        {userRole === 'student' && (
+            <button onClick={joinProject}>Join Project</button>
+        )}
+        <Footer />
+    </div>
+    
     );
 };
 
 export default CollectionDetails;
+ 
