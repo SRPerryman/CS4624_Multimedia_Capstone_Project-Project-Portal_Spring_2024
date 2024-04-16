@@ -15,8 +15,6 @@ function Home() {
   const firstName = localStorage.getItem('firstName');
   const lastName = localStorage.getItem('lastName');
   const authorName = `${lastName}, ${firstName}`;
-  const [searchTerm, setSearchTerm] = useState('');
-  const [searchYear, setSearchYear] = useState('');
   const [filteredCollections, setFilteredCollections] = useState([]);
 
   useEffect(() => {
@@ -202,14 +200,7 @@ function Home() {
                 &gt;
               </button>
             </div>
-            <div className="adminControls">
-              <Link to="/create-user">
-                <button type="button">Create New User</button>
-              </Link>
-              <Link to="/create-project">
-                <button type="button">Create Project</button>
-              </Link>
-            </div>
+            
             </div>
             
             <div className="filterButtonContainer">
