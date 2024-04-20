@@ -48,7 +48,7 @@ const Signup = () => {
         localStorage.setItem('project', user.project);
         setTimeout(() => {
           if (user.role === 'client') {
-            navigate("/adminhome");
+            navigate("/clienthome");
           } else {
             navigate("/home");
           }

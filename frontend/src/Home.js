@@ -51,26 +51,6 @@ function Home() {
 
   if (loading) return <div>Loading projects...</div>;
 
-  const sortAToZ = () => {
-    const sortedCollections = [...collections].sort((a, b) => a.localeCompare(b));
-    setCollections(sortedCollections);
-  };
-
-  const sortZToA = () => {
-    const sortedCollections = [...collections].sort((a, b) => b.localeCompare(a));
-    setCollections(sortedCollections);
-  };
-
-  const clearSort = () => {
-    axios.get('http://localhost:3001/collections')
-      .then(response => {
-        setCollections(response.data);
-      })
-      .catch(error => {
-        console.error('Error fetching collections:', error);
-      });
-  };
-
   const displayedCollections = collections.slice(
     currentPage * itemsPerPage,
     (currentPage + 1) * itemsPerPage
@@ -201,17 +181,6 @@ function Home() {
               </button>
             </div>
             
-            </div>
-            
-            <div className="filterButtonContainer">
-              <div className="filterDropdown">
-                <button className="filterButton">Filter Collections</button>
-                <div className="dropdownContent">
-                  <p onClick={sortAToZ}>Sort A-Z</p>
-                  <p onClick={sortZToA}>Sort Z-A</p>
-                  <p onClick={clearSort}>Clear Sort</p>
-                </div>
-              </div>
             </div>
           </div>
         } />

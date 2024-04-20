@@ -221,6 +221,7 @@ function AdminHome() {
                           {collectionName}
                         </Link>
                       </td>
+                      
                     </tr>
                   ))}
                 </tbody>

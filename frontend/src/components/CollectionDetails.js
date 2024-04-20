@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { useParams } from 'react-router-dom';
+import { useParams, useNavigate } from 'react-router-dom';
 import Header from './Header';
 import Footer from './Footer';
 import axios from 'axios';
@@ -27,9 +27,9 @@ const CollectionDetails = () => {
     const firstName = localStorage.getItem('firstName');
     const lastName = localStorage.getItem('lastName');
     const authorName = `${lastName}, ${firstName}`;
-
     const username = localStorage.getItem('username');
     const [userProject, setUserProject] = useState(localStorage.getItem('project') || '');
+    const navigate = useNavigate();
 
     useEffect(() => {
         const role = localStorage.getItem('userRole');
@@ -102,7 +102,25 @@ const CollectionDetails = () => {
         }
     };
 
-
+    const deleteCollection = async (collectionName) => {
+        if (window.confirm(`Are you sure you want to delete the project: ${collectionName}?`)) {
+          try {
+            const response = await axios.delete(`http://localhost:3001/collections/delete/${collectionName}`);
+            if (response.status === 200) {
+              alert('Project deleted successfully');
+              if (userRole === 'admin') {
+                navigate("/adminhome")
+              }
+              else {
+                navigate("/clienthome");
+              }
+            }
+          } catch (error) {
+            alert(`Error deleting project: ${error.message}`);
+          }
+        }
+    };
+      
     return (
         <div className="container">
             <Header className="header-fixed" />
@@ -134,15 +152,19 @@ const CollectionDetails = () => {
         </div>
         <div className="section">
             <h3>Files</h3>
-            {files.map((file, index) => (
-                <div key={index} className="file-card">{file}</div>
-            ))}
-        </div>
+                {files.map((fileUrl, index) => (
+                    <div key={index} className="file-card">
+                        <a href={fileUrl} download target="_blank" rel="noopener noreferrer">
+                            {decodeURI(fileUrl.split('/').pop())} 
+                        </a>
+                    </div>
+                ))}
+            </div>
         {userRole === 'student' && userProject === "" && (
             <button onClick={joinProject}>Join Project</button>
         )}
-        {userRole === 'client' && (
-            <button onClick={joinProject}>Join Project</button>
+        {(userRole === 'admin' || userRole === 'client') && (
+            <button onClick={() => deleteCollection(collectionName)}>Delete Project</button>
         )}
         <Footer />
     </div>

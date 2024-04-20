@@ -69,6 +69,12 @@ const CreateProject = () => {
       }
       const response = await axios.post('http://localhost:3001/project', projectData);
       console.log(response.data);
+      const username = localStorage.getItem('username');
+      if (username) {
+        await axios.put(`http://localhost:3001/users/${username}/add-project`, {
+          projectTitle: collectionName,
+        });
+      }
       toast.success('Project created successfully!');
       setFormData({
         collectionName: '',

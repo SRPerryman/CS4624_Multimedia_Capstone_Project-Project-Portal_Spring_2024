@@ -5,6 +5,7 @@ const cookieParser = require("cookie-parser");
 const app = express();
 const axios = require('axios'); 
 const projectModel = require('./Models/ProjectModel');
+const userModel = require("./Models/UserModel");
 require("dotenv").config();
 const path = require('path');
 const fs = require('fs'); // Import the fs module
@@ -159,6 +160,28 @@ app.put("/collections/:collectionName/add-author", async (req, res) => {
   }
 });
 
+app.put("/users/:username/add-project", async (req, res) => {
+  const { username } = req.params;
+  const { projectTitle } = req.body;
+  const User = userModel(usersConnection);
+  try {
+    const user = await User.findOneAndUpdate(
+      { username: username },
+      { $push: { project: projectTitle } },
+      { new: true, runValidators: true }
+    );
+
+    if (user) {
+      res.status(200).send('Project added to user successfully');
+    } else {
+      res.status(404).send('User not found');
+    }
+  } catch (error) {
+    console.error('Error adding project to user:', error);
+    res.status(500).send(error.message);
+  }
+});
+
 app.delete("/collections/:collectionName/remove-author", async (req, res) => {
   const { collectionName } = req.params;
   const { author } = req.body;
@@ -190,6 +213,28 @@ app.delete("/collections/:collectionName/remove-author", async (req, res) => {
   }
 });
 
+app.delete("/collections/delete/:collectionName", async (req, res) => {
+  const { collectionName } = req.params;
+  try {
+    const collections = await vtechworksConnection.db.listCollections({ name: collectionName }).toArray();
+    if (collections.length === 0) {
+      return res.status(404).json({ error: 'Project not found' });
+    }
+
+    await vtechworksConnection.db.dropCollection(collectionName);
+    
+    res.status(200).json({ message: 'Project deleted successfully' });
+  } catch (error) {
+    console.error('Error deleting project:', error);
+    if (error.message.includes('ns not found')) {
+      res.status(404).json({ error: 'Project not found' });
+    } else {
+      res.status(500).json({ error: 'Internal Server Error' });
+    }
+  }
+});
+
+
 // Serve files from the 'Projects' directory
 const projectsDirectory = path.join(__dirname, 'Projects');
 app.use('/projects', express.static(projectsDirectory));
@@ -197,17 +242,20 @@ app.use('/projects', express.static(projectsDirectory));
 // Route to get files in the specific project folder
 app.get("/projects/:folderName", (req, res) => {
   const folderName = req.params.folderName;
-  const folderPath = path.join(__dirname, 'Projects', folderName);
+  const folderPath = path.join(projectsDirectory, folderName);
   
   // Read the contents of the directory
   fs.readdir(folderPath, (err, files) => {
-      if (err) {
-          console.error('Error reading directory:', err);
-          res.status(500).json({ error: 'Error reading directory' });
-      } else {
-          // Send files as response
-          res.json(files);
-      }
+    if (err) {
+        console.error('Error reading directory:', err);
+        res.status(500).json({ error: 'Error reading directory' });
+    } else {
+        // Map each file name to a URL
+        const fileUrls = files.map(file => {
+            return `${req.protocol}://${req.get('host')}/projects/${folderName}/${file}`;
+        });
+        res.json(fileUrls); // Send file URLs as response
+    }
   });
 });
 

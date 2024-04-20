@@ -1,6 +1,7 @@
 import { Route, Routes } from "react-router-dom";
 import { Login, Signup } from "./components";
 import Home from './Home';
+import ClientHome from "./ClientHome";
 import AdminHome from "./AdminHome";
 import CreateUser from "./components/CreateUser";
 import CreateProject from "./components/CreateProject";
@@ -14,6 +15,7 @@ function App() {
         <Route path="/signup" element={<Signup />} />
         <Route path="/home/*" element={<Home />} />
         <Route path="/create-project" element={<CreateProject />} />
+        <Route path="/clienthome" element={<ClientHome />} />
         <Route path="/adminhome" element={<AdminHome />} />
         <Route path="/create-user" element={<CreateUser />} />
         <Route path="/collections/:collectionName" element={<CollectionDetails />} />

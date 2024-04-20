@@ -28,14 +28,17 @@ const userSchema = new mongoose.Schema({
     type: Date,
     default: new Date(),
   },
-  project: {
+  project: [{
     type: String,
     default: ''
-  }
+  }],
 });
 
-userSchema.pre("save", async function () {
+userSchema.pre("save", async function (next) {
+  if (!this.isModified('password')) return next();
+
   this.password = await bcrypt.hash(this.password, 12);
+  next();
 });
 
 module.exports = (connection) => connection.model("User", userSchema, "Admins");

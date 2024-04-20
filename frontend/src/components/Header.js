@@ -7,9 +7,12 @@ const Header = () => {
   const userRole = localStorage.getItem('userRole');
 
   const navigateHome = () => {
-    if (userRole === 'admin' || userRole === 'client') {
+    if (userRole === 'admin') {
       navigate("/adminhome");
     } 
+    else if (userRole === 'client') {
+      navigate("/clienthome")
+    }
     else {
       navigate("/home");
     }
