@@ -105,11 +105,11 @@ const CollectionDetails = () => {
 
     return (
         <div className="container">
-        <Header />
-        <h2>Details for {collectionName}</h2>
-        <div className="section">
-            <p><strong>Abstract:</strong> {abstract}</p>
-        </div>
+            <Header className="header-fixed" />
+            <h2>Details for {collectionName}</h2>
+            <div className="section">
+                <p><strong>Abstract:</strong> {abstract}</p>
+            </div>
         <div className="section">
             <h3>Authors</h3>
             <div className="author-grid">

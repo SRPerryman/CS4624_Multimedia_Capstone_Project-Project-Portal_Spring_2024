@@ -92,13 +92,31 @@ const CreateProject = () => {
       toast.error('Error creating project: ' + (error.response.data.message || error.message));
     }
   };
+  const [currentPage, setCurrentPage] = useState(1);
+  const totalPages = 5; 
+  const nextPage = () => {
+    if (currentPage < totalPages) {
+      setCurrentPage(currentPage + 1);
+    }
+  };
+
+  const prevPage = () => {
+    if (currentPage > 1) {
+      setCurrentPage(currentPage - 1);
+    }
+  };
 
   return (
     <>
       <ToastContainer position="top-center" />
       <Header />
       <form onSubmit={handleSubmit}>
-        <input
+        {currentPage === 1 && (
+          <div>
+            {/* Page 1: Title, Abstract, Description */}
+            <h3>CREATE NEW PROJECT FORM</h3>
+
+          <input
           type="text"
           name="collectionName"
           value={formData.collectionName}
@@ -129,7 +147,12 @@ const CreateProject = () => {
           placeholder="Description"
           required
         />
-        <input
+          </div>
+        )}
+        {currentPage === 2 && (
+          <div>
+            {/* Page 2*/}
+            <input
           type="text"
           name="Client"
           value={formData.Client}
@@ -150,26 +173,31 @@ const CreateProject = () => {
                 Remove
               </button>
             )}
+              </div>
+            ))}
+            <button type="button" onClick={() => handleAddField('Authors')}>Add Author</button>
+            {formData.Date.map((date, index) => (
+              <div key={index}>
+                <input
+                  type="text"
+                  value={date}
+                  onChange={(e) => handleArrayChange(e, index, 'Date')}
+                  placeholder={`Date #${index + 1}`}
+                  required
+                />
+                {index > 0 && (
+                  <button type="button" onClick={() => handleRemoveField(index, 'Date')}>
+                    Remove
+                  </button>
+                )}
+              </div>
+            ))}
           </div>
-        ))}
-        <button type="button" onClick={() => handleAddField('Authors')}>Add Author</button>
-        {formData.Date.map((date, index) => (
-            <div key={index}>
-              <input
-                type="text"
-                value={date}
-                onChange={(e) => handleArrayChange(e, index, 'Date')}
-                placeholder={`Date #${index + 1}`}
-                required
-              />
-              {index > 0 && (
-                <button type="button" onClick={() => handleRemoveField(index, 'Date')}>
-                  Remove
-                </button>
-              )}
-            </div>
-          ))}
-        {formData.Keywords.map((keyword, index) => (
+        )}
+        {currentPage === 3 && (
+          <div>
+            {/* Page 3 */}
+            {formData.Keywords.map((keyword, index) => (
             <div key={index}>
               <input
                 type="text"
@@ -185,7 +213,12 @@ const CreateProject = () => {
             </div>
           ))}
           <button type="button" onClick={() => handleAddField('Keywords')}>Add Keyword</button>
-          <input
+          </div>
+        )}
+        {currentPage === 4 && (
+          <div>
+            {/* Page 4*/}
+            <input
             type="text"
             name="Publisher"
             value={formData.Publisher}
@@ -214,7 +247,12 @@ const CreateProject = () => {
           onChange={handleInputChange}
           placeholder="Skills"
         />
-        <input
+          </div>
+        )}
+        {currentPage === 5 && (
+          <div>
+            {/* Page 5: Skills, ProjectType, Semester, Year */}
+            <input
           type="text"
           name="ProjectType"
           value={formData.ProjectType}
@@ -235,8 +273,14 @@ const CreateProject = () => {
           onChange={handleInputChange}
           placeholder="Year"
         />
-          <button type="submit">Create Project</button>
-        </form>
+            <button type="submit">Create Project</button>
+          </div>
+        )}
+      <div>
+        <button type="button" onClick={prevPage} disabled={currentPage === 1} style={{ marginRight: '10px' }}>Previous</button>
+        <button type="button" onClick={nextPage} disabled={currentPage === totalPages}>Next</button>
+      </div>
+      </form>
       <Footer />
     </>
   );
