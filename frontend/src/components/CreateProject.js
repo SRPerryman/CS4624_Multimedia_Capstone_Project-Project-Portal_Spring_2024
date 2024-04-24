@@ -11,7 +11,7 @@ const CreateProject = () => {
     ShortTitle: '',
     Abstract: '',
     Authors: [''],
-    Date: [''],
+    Date: [{ year: '', month: '', day: '' }],
     Keywords: [''],
     Publisher: '',
     Description: '',
@@ -35,6 +35,16 @@ const CreateProject = () => {
     setFormData({ ...formData, [field]: updatedArray });
   };
 
+  const handleDateArrayChange = (e, index, field, subfield) => {
+    const updatedArray = formData[field].map((item, i) => {
+      if (i === index) {
+        return { ...item, [subfield]: e.target.value };
+      }
+      return item;
+    });
+    setFormData({ ...formData, [field]: updatedArray });
+  };
+  
   const handleAddField = (field) => {
     setFormData({ ...formData, [field]: [...formData[field], ''] });
   };
@@ -47,14 +57,15 @@ const CreateProject = () => {
   const handleSubmit = async (e) => {
     e.preventDefault();
     try {
-      const { collectionName, ShortTitle, Abstract, Authors, Description, Date, Keywords, Publisher, Client, Deliverables, Impact, Skills, ProjectType, Semester, Year } = formData;
+      const { collectionName, ShortTitle, Abstract, Authors, Description, Date: dateObjects, Keywords, Publisher, Client, Deliverables, Impact, Skills, ProjectType, Semester, Year } = formData;
+      const dateArray = dateObjects.map(dateObj => [dateObj.year, dateObj.month, dateObj.day]).flat();
       const projectData = {
         collectionName, 
         projectData: {
           ShortTitle,
           Abstract,
           Authors, 
-          Date,
+          Date: dateArray,
           Keywords,
           Publisher,
           Description,
@@ -186,9 +197,23 @@ const CreateProject = () => {
               <div key={index}>
                 <input
                   type="text"
-                  value={date}
-                  onChange={(e) => handleArrayChange(e, index, 'Date')}
-                  placeholder={`Date #${index + 1}`}
+                  value={date.year}
+                  onChange={(e) => handleDateArrayChange(e, index, 'Date', 'year')}
+                  placeholder={`Year`}
+                  required
+                />
+                <input
+                  type="text"
+                  value={date.month}
+                  onChange={(e) => handleDateArrayChange(e, index, 'Date', 'month')}
+                  placeholder={`Month`}
+                  required
+                />
+                <input
+                  type="text"
+                  value={date.day}
+                  onChange={(e) => handleDateArrayChange(e, index, 'Date', 'day')}
+                  placeholder={`Day`}
                   required
                 />
                 {index > 0 && (

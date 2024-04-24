@@ -6,6 +6,7 @@ import AdminHome from "./AdminHome";
 import CreateUser from "./components/CreateUser";
 import CreateProject from "./components/CreateProject";
 import CollectionDetails from './components/CollectionDetails';
+import OldCollectionDetails from './components/OldCollectionDetails';
 
 function App() {
   return (
@@ -19,6 +20,7 @@ function App() {
         <Route path="/adminhome" element={<AdminHome />} />
         <Route path="/create-user" element={<CreateUser />} />
         <Route path="/collections/:collectionName" element={<CollectionDetails />} />
+        <Route path="/oldcollections/:collectionName" element={<OldCollectionDetails />} />
       </Routes>
     </div>
   );

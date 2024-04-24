@@ -6,8 +6,7 @@ const projectSchema = new mongoose.Schema({
     required: true
   },
   Authors: [{
-    type: String,
-    required: true
+    type: String
   }],
   Date: [{
     type: String,

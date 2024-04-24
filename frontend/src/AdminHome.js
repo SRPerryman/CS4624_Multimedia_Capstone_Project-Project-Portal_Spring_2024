@@ -12,6 +12,7 @@ function AdminHome() {
   const [searchYear, setSearchYear] = useState('');
   const [filteredCollections, setFilteredCollections] = useState([]);
   const [loading, setLoading] = useState(false);
+  const [loadingNew, setLoadingNew] = useState(false);
   const [currentPage, setCurrentPage] = useState(0);
   const itemsPerPage = 17;
   const [showYearDropdown, setShowYearDropdown] = useState(false);
@@ -40,11 +41,14 @@ function AdminHome() {
 
   useEffect(() => {
     const fetchNewCollections = async () => {
+      setLoadingNew(true);
       try {
         const response = await axios.get('http://localhost:3001/search?year=2024');
         setNewCollections(response.data);
       } catch (error) {
         console.error("Error fetching new collections:", error);
+      } finally {
+        setLoadingNew(false);
       }
     };
 
@@ -63,6 +67,8 @@ function AdminHome() {
   const handlePageClick = (page) => {
     setCurrentPage(page);
   };
+
+  if (loading || loadingNew) return <div>Loading projects...</div>;
 
   const fetchCollections = async (selection) => {
     setLoading(true);
@@ -151,7 +157,7 @@ function AdminHome() {
         <div className="searchContainer">
           <input
             type="text"
-            placeholder="Search Collections..."
+            placeholder="Search Projects..."
             value={searchTerm}
             onChange={handleSearchChange}
           />
@@ -217,7 +223,7 @@ function AdminHome() {
                   {displayedCollections.map((collectionName, index) => (
                     <tr key={index}>
                       <td>
-                        <Link to={`/collections/${encodeURIComponent(collectionName)}`}>
+                        <Link to={`/oldcollections/${encodeURIComponent(collectionName)}`}>
                           {collectionName}
                         </Link>
                       </td>

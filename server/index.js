@@ -9,6 +9,7 @@ const userModel = require("./Models/UserModel");
 require("dotenv").config();
 const path = require('path');
 const fs = require('fs'); // Import the fs module
+const multer = require('multer');
 const PORT = process.env.PORT;
 
 // Set up CORS middleware
@@ -31,8 +32,7 @@ const vtechworksDbUri = process.env.VTECH_URI;
 const usersDbUri = process.env.USER_URI;
 
 // Connect to MongoDB Local
-//const vtechworksDbUri = process.env.LOCAL_VT;
-//const usersDbUri = process.env.LOCAL_USER;
+//const vtechworksDbUri = process.env.TESTLOCAL;
 
 const vtechworksConnection = mongoose.createConnection(vtechworksDbUri, {
   useNewUrlParser: true,
@@ -260,6 +260,29 @@ app.get("/projects/:folderName", (req, res) => {
   });
 });
 
+const storage = multer.diskStorage({
+  destination: (req, file, cb) => {
+    const { folderName } = req.params;
+    const dest = path.join(projectsDirectory, folderName);
+    // Create directory if it doesn't exist
+    fs.mkdirSync(dest, { recursive: true });
+    cb(null, dest);
+  },
+  filename: (req, file, cb) => {
+    cb(null, file.originalname);
+  },
+});
+
+const upload = multer({ storage: storage });
+
+app.post('/upload/:folderName', upload.array('files'), (req, res) => {
+  if (!req.files) {
+    return res.status(400).send('No files were uploaded.');
+  }
+  const fileUrls = req.files.map(file => `${req.protocol}://${req.get('host')}/projects/${req.params.folderName}/${file.filename}`);
+  
+  res.status(201).json({ message: 'Files uploaded successfully.', fileUrls });
+});
 
 app.listen(PORT, () => {
   console.log(`Server is running on port ${PORT}`);

@@ -23,6 +23,7 @@ const CollectionDetails = () => {
     const [loading, setLoading] = useState(true);
     const { collectionName } = useParams();
     const [files, setFiles] = useState([]);
+    const [selectedFile, setSelectedFile] = useState(null);
     const [userRole, setUserRole] = useState('');
     const firstName = localStorage.getItem('firstName');
     const lastName = localStorage.getItem('lastName');
@@ -79,12 +80,10 @@ const CollectionDetails = () => {
     }
 
     const joinProject = async () => {
-        
         if (userProject) {
             alert("You are already assigned to a project and cannot join another.");
             return;
         }
-    
         if (authors.length >= 5) {
             alert("This project already has 5 authors and cannot accept more.");
             return;
@@ -118,6 +117,43 @@ const CollectionDetails = () => {
           } catch (error) {
             alert(`Error deleting project: ${error.message}`);
           }
+        }
+    };
+
+    const handleFileChange = (e) => {
+        setSelectedFile(e.target.files[0]); // Assuming single file upload
+      };
+      
+      // Function to handle file upload
+      const handleFileUpload = async () => {
+        if (!selectedFile) {
+          alert('Please select a file to upload.');
+          return;
+        }
+      
+        const formData = new FormData();
+        formData.append('files', selectedFile); // 'files' is the key expected by the server
+      
+        try {
+            setLoading(true); // Optional: Set loading state to show a loading indicator
+            const uploadResponse = await axios.post(`http://localhost:3001/upload/${collectionName}`, formData, {
+              headers: {
+                'Content-Type': 'multipart/form-data'
+              }
+            });
+            
+            // If the upload is successful, re-fetch the files
+            if (uploadResponse.status === 201) {
+              const filesResponse = await axios.get(`http://localhost:3001/projects/${collectionName}`);
+              setFiles(filesResponse.data); // Update the files in the state
+              alert('File uploaded successfully');
+            }
+        } catch (error) {
+          console.error('Error uploading file:', error);
+          alert('Error uploading file');
+        } finally {
+          setLoading(false); // Optional: Clear loading state
+          setSelectedFile(null); // Clear the selected file
         }
     };
       
@@ -160,12 +196,24 @@ const CollectionDetails = () => {
                     </div>
                 ))}
             </div>
-        {userRole === 'student' && userProject === "" && (
-            <button onClick={joinProject}>Join Project</button>
-        )}
-        {(userRole === 'admin' || userRole === 'client') && (
-            <button onClick={() => deleteCollection(collectionName)}>Delete Project</button>
-        )}
+        {
+            userRole === 'student' && userProject === "" ? (
+                <button onClick={joinProject}>Join Project</button>
+            ) : (
+                <>
+                {(userRole === 'admin' || userRole === 'client') && (
+                    <div className="section">
+                    <h3>Upload New File</h3>
+                    <input type="file" onChange={handleFileChange} />
+                    <button onClick={handleFileUpload}>Upload File</button>
+                    </div>
+                )}
+                {(userRole === 'admin' || userRole === 'client') && (
+                    <button onClick={() => deleteCollection(collectionName)}>Delete Project</button>
+                )}
+                </>
+            )
+        }
         <Footer />
     </div>
     
