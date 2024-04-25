@@ -142,10 +142,10 @@ module.exports = (connection) => {
 
   const RemoveProjectFromUser = async (req, res) => {
     try {
-        const { username } = req.body; 
+        const { username, projectName } = req.body; 
         const user = await User.findOneAndUpdate(
             { username: username },
-            { $set: { project: "" } },
+            { $pull: { project: projectName } },
             { new: true }
         );
         if (!user) {

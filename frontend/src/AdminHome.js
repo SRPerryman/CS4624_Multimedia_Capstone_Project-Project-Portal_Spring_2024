@@ -10,6 +10,7 @@ function AdminHome() {
   const [newCollections, setNewCollections] = useState([]);
   const [searchTerm, setSearchTerm] = useState('');
   const [searchYear, setSearchYear] = useState('');
+  const [searchAuthor, setSearchAuthor] = useState(''); 
   const [filteredCollections, setFilteredCollections] = useState([]);
   const [loading, setLoading] = useState(false);
   const [loadingNew, setLoadingNew] = useState(false);
@@ -18,26 +19,37 @@ function AdminHome() {
   const [showYearDropdown, setShowYearDropdown] = useState(false);
 
   useEffect(() => {
-    const fetchCollections = async () => {
-      setLoading(true);
-      try {
-        let url = 'http://localhost:3001/collections';
-        if (searchYear) {
-          url = `http://localhost:3001/search?year=${searchYear}`;
-        }
-        const response = await fetch(url);
-        const data = await response.json();
-        setCollections(data);
-        setFilteredCollections(data);
-      } catch (error) {
-        console.error("Error fetching collections:", error);
-      } finally {
-        setLoading(false);
-      }
-    };
-
     fetchCollections();
   }, [searchYear]);
+
+  useEffect(() => {
+    const filtered = collections.filter((collectionName) =>
+      collectionName.toLowerCase().includes(searchTerm.toLowerCase())
+    );
+    setFilteredCollections(filtered);
+  }, [searchTerm, collections]);
+
+  const fetchCollections = async (selection, author = '') => {
+    setLoading(true);
+    try {
+      let url = 'http://localhost:3001/collections';
+      if (selection) {
+        const [semester, year] = selection.split('-');
+        url = `http://localhost:3001/search?year=${year}&semester=${semester}`;
+      }
+      if (author) {
+        url = `http://localhost:3001/search?author=${encodeURIComponent(author)}`;
+      }
+      const response = await axios.get(url);
+      const data = response.data;
+      setCollections(data);
+      setFilteredCollections(data);
+    } catch (error) {
+      console.error("Error fetching collections:", error);
+    } finally {
+      setLoading(false);
+    }
+  };
 
   useEffect(() => {
     const fetchNewCollections = async () => {
@@ -70,28 +82,6 @@ function AdminHome() {
 
   if (loading || loadingNew) return <div>Loading projects...</div>;
 
-  const fetchCollections = async (selection) => {
-    setLoading(true);
-    try {
-      let url = 'http://localhost:3001/collections';
-      if (selection) {
-        const [semester, year] = selection.split('-');
-        url = `http://localhost:3001/search?year=${year}&semester=${semester}`;
-      }
-      const response = await fetch(url);
-      const data = await response.json();
-      setCollections(data);
-      setFilteredCollections(data);
-    } catch (error) {
-      console.error("Error fetching collections:", error);
-    } finally {
-      setLoading(false);
-    }
-  };
-
-
-  if (loading) return <div>Loading projects...</div>;
-
   const sortAToZ = () => {
     const sortedCollections = [...collections].sort((a, b) => a.localeCompare(b));
     setCollections(sortedCollections);
@@ -114,6 +104,15 @@ function AdminHome() {
 
   const handleSearchChange = (event) => {
     setSearchTerm(event.target.value);
+    setCurrentPage(0);
+  };
+
+  const handleAuthorChange = (event) => {
+    setSearchAuthor(event.target.value);
+  };
+
+  const handleAuthorSearch = () => {
+    fetchCollections(null, searchAuthor);
     setCurrentPage(0);
   };
 
@@ -161,7 +160,13 @@ function AdminHome() {
             value={searchTerm}
             onChange={handleSearchChange}
           />
-
+          <input
+            type="text"
+            placeholder="Search by Author..."
+            value={searchAuthor}
+            onChange={handleAuthorChange}
+          />
+          <button onClick={handleAuthorSearch}>Search Author</button>
         </div>
         <div className="filterContainer">
           {/* First dropdown for filter options */}

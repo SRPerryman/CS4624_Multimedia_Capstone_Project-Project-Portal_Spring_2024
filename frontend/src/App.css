@@ -118,3 +118,7 @@ body, html {
   background-color: #CF4420;
   color: #ffffff;
 }
+
+.topContainer {
+  padding-top: 300px; /* Add padding to the top to push down the content */
+}

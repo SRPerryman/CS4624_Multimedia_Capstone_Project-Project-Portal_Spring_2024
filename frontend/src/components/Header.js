@@ -19,7 +19,20 @@ const Header = () => {
   };
 
   return (
-    <header style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', padding: '10px 20px', backgroundColor: '#f5f5f5' }}>
+    <header style={{
+      display: 'flex',
+      flexDirection: 'row', // Changed from 'column' to 'row' to make it a single-level header
+      alignItems: 'center',
+      justifyContent: 'space-around', // Adjusted for spacing between buttons
+      padding: '10px 20px',
+      backgroundColor: '#f5f5f5',
+      height: '60px',
+      width: '100%', // Set width to 100%
+      position: 'fixed', // Position fixed to make it stay at the top
+      top: 0, // Start at the top of the screen
+      left: 0, // Align to the left edge
+      zIndex: 10 // Ensure it stays above other content
+    }}>
       <h1>CS 4624 Discovery Portal</h1>
       <div style={{ marginTop: '10px' }}>
         <button onClick={navigateHome} style={{ marginRight: '10px' }}>Home</button>

@@ -75,6 +75,7 @@ function Home() {
     try {
       const removeProjectResponse = await axios.put('http://localhost:3001/users/remove-project', {
         username: username,
+        projectName: userProject,
       });
       console.log('CollectionName:', userProject, 'Author:', authorName);
 

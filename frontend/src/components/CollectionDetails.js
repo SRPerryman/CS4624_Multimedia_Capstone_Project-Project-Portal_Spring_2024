@@ -105,6 +105,10 @@ const CollectionDetails = () => {
         if (window.confirm(`Are you sure you want to delete the project: ${collectionName}?`)) {
           try {
             const response = await axios.delete(`http://localhost:3001/collections/delete/${collectionName}`);
+            await axios.put('http://localhost:3001/users/remove-project', {
+                username: username,
+                projectName: collectionName,
+            });
             if (response.status === 200) {
               alert('Project deleted successfully');
               if (userRole === 'admin') {
