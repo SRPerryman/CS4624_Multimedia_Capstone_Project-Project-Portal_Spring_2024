@@ -28,11 +28,12 @@ app.use(cookieParser());
 app.use(express.json());
 
 // Connect to MongoDB Atlas
-const vtechworksDbUri = process.env.VTECH_URI;
-const usersDbUri = process.env.USER_URI;
+//const vtechworksDbUri = process.env.VTECH_URI;
+//const usersDbUri = process.env.USER_URI;
 
 // Connect to MongoDB Local
-//const vtechworksDbUri = process.env.TESTLOCAL;
+const vtechworksDbUri = process.env.LOCAL_VT;
+const usersDbUri = process.env.LOCAL_USER;
 
 const vtechworksConnection = mongoose.createConnection(vtechworksDbUri, {
   useNewUrlParser: true,
